@@ -7,8 +7,8 @@ RUNLOG="EVALS/VERIFICATION_LOG.txt"
 [[ -f "$EVIDENCE" ]] || { echo "✗ objective evidence missing"; exit 1; }
 [[ -f "$RUNLOG" ]] || { echo "✗ verification log missing"; exit 1; }
 grep -q '^RAECS OBJECTIVE EVIDENCE$' "$EVIDENCE"
-grep -q '^baseline_commit=[0-9a-f]{40}$' "$EVIDENCE"
-grep -q '^verification_log_sha256=[0-9a-f]{64}$' "$EVIDENCE"
+grep -Eq '^baseline_commit=[0-9a-f]{40}$' "$EVIDENCE"
+grep -Eq '^verification_log_sha256=[0-9a-f]{64}$' "$EVIDENCE"
 grep -q '^checks=REQ-003,REQ-004$' "$EVIDENCE"
 grep -q '^result=PASS$' "$EVIDENCE"
 grep -q '^RESULT REQ-003 PASS$' "$RUNLOG"
