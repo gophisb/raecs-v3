@@ -1,4 +1,4 @@
-# RAECS v3.0 Invariants
+# RAECS v3.1.0 Invariants
 
 These are system properties, not suggestions. A failed mandatory invariant blocks checkpoint/commit.
 
@@ -14,6 +14,12 @@ These are system properties, not suggestions. A failed mandatory invariant block
 | INV-G003 | Governance files are human-controlled and protected from autonomous modification. | policy/review | DEFCON-1 |
 | INV-S001 | Repository changes must not introduce unapproved hidden files, executables, hooks, persistence artifacts, or high-risk execution patterns. | security-scan | DEFCON-1 |
 | INV-S003 | Declared task intent must include purpose, scope, forbidden actions, and approval boundaries. | intent-check | DEFCON-2 |
+| INV-L001 | Learning records must exclude secrets, credentials, raw session transcripts, and unauthorized personal data. | privacy review / security scan | DEFCON-1 |
+| INV-L002 | A learning candidate must be actionable, generalizable, non-obvious, evidence-backed, and traceable to its source. | learning review | DEFCON-2 |
+| INV-L003 | Only a human may approve activation of learning; agents cannot approve their own candidates. | human review | DEFCON-1 |
+| INV-L004 | Learning proposals must not auto-merge or autonomously modify policy, invariants, agent rules, or permissions. | PR review / Git integrity | DEFCON-1 |
+| INV-L005 | Learning loops must run outside active requests and must not mutate in-flight task behavior. | architecture / operational review | DEFCON-2 |
+| INV-L006 | Active knowledge must retain provenance, review/expiry metadata, and a retirement or rollback path. | learning review | DEFCON-2 |
 
 ## Violation protocol
 1. Stop the affected operation.
@@ -25,4 +31,4 @@ These are system properties, not suggestions. A failed mandatory invariant block
 7. For material failures, create `DECISIONS/AAR-*.md`.
 
 ## Scope note
-RAECS v3.0 governance checks are intentionally conservative. A skipped check means the repository does not contain the artifact needed for that check; it is not equivalent to a passed check. Release validation additionally requires all governance files.
+RAECS v3.1.0 governance checks are intentionally conservative. A skipped check means the repository does not contain the artifact needed for that check; it is not equivalent to a passed check. Runtime learning collectors, schedulers, semantic indexes, and PR automation remain unimplemented until their separate tasks pass verification.
