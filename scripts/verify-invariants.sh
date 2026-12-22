@@ -62,10 +62,19 @@ else skip "INV-U007 (no package.json)"; fi
 # INV-U010: OPLOG must exist
 if [[ -d OPLOG ]]; then ok "INV-U010" "OPLOG directory exists"; else violate "INV-U010" "OPLOG/ directory missing — operation logging impossible"; fi
 
-# Policy validation when policy exists
+# Policy validation, including INV-L001..INV-L006 learning boundaries
 if [[ -f RAECS_POLICY.yaml ]]; then
-  if bash scripts/validate-policy.sh >/dev/null; then ok "INV-G001" "RAECS policy validates"; else violate "INV-G001" "RAECS policy validation failed"; fi
-else skip "INV-G001 (RAECS_POLICY.yaml not present)"; fi
+  if bash scripts/validate-policy.sh >/dev/null; then
+    ok "INV-G001" "RAECS policy validates"
+    skip "INV-L001..INV-L006 runtime enforcement (policy declarations validated; runtime learning components are pending)"
+  else
+    violate "INV-G001" "RAECS policy validation failed"
+    violate "INV-L001..INV-L006" "Learning governance boundaries failed validation"
+  fi
+else
+  skip "INV-G001 (RAECS_POLICY.yaml not present)"
+  violate "INV-L001..INV-L006" "Learning policy is missing"
+fi
 
 [[ "$QUIET" == "--quiet" ]] || echo ""
 if [[ "$VIOLATIONS" -eq 0 ]]; then
