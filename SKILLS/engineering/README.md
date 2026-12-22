@@ -2,7 +2,12 @@
 
 This directory contains RAECS-adapted engineering skills. They operate under the root constitution and policy; they do not grant permissions or override governance.
 
-## Initial integrated skills
+## Integrated skills — first batch
+- [Requirements discovery](requirements-discovery/SKILL.md) — clarify intent, scope, constraints, and acceptance.
+- [Domain modeling](domain-modeling/SKILL.md) — precise terminology and domain decisions.
+- [Specification](specification/SKILL.md) — turn confirmed needs into testable specs.
+- [Task decomposition](task-decomposition/SKILL.md) — vertical slices and dependency graph.
+- [Implementation](implementation/SKILL.md) — bounded, reversible execution.
 - [TDD](tdd/SKILL.md) — behaviour-first testing through agreed seams.
 - [Bug diagnosis](diagnosing-bugs/SKILL.md) — reproducible, falsifiable debugging.
 - [Code review](code-review/SKILL.md) — requirements, standards, security, and regression review.
