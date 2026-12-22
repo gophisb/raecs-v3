@@ -10,9 +10,10 @@ last_verified: pending
 Preserve the RAECS v3 governance baseline while integrating a curated set of engineering skills from Matt Pocock's skills repository.
 
 ## System posture
-- 18 RAECS-adapted engineering skills are present under SKILLS/engineering/.
-- The original constitution skill remains under SKILLS/constitution/.
-- The 39 upstream SKILL.md files at the pinned commit were inventoried and classified in SKILLS/SOURCE-AUDIT.md.
+- 22 RAECS-adapted engineering skills are present under SKILLS/engineering/.
+- The original constitution skill remains under SKILLS/constitution/ (23 skill files total including the constitution).
+- All 39 upstream SKILL.md files at the pinned commit were inventoried and classified in SKILLS/SOURCE-AUDIT.md.
+- 24 upstream skill files are represented by 22 adapted RAECS skills; 15 remain deferred or excluded with reasons.
 - Upstream-specific tracker, subagent, worktree, Claude Code, and environment assumptions were excluded or adapted.
 - Upstream source is pinned to 6634aff3416b6cd9cc6ac825ab68349096ff35eb; MIT attribution and notice are recorded.
 - Root governance policy, invariants, and agent rules remain unchanged.
