@@ -1,0 +1,34 @@
+---
+name: skill-routing
+description: Select the smallest relevant set of RAECS skills and sequence them for a task.
+---
+
+# RAECS skill routing
+
+## Routing rules
+Choose only skills needed for the task. Do not invoke every skill by default.
+
+| Task signal | Skill sequence |
+|---|---|
+| Unclear request or material ambiguity | requirements-discovery → domain-modeling (if domain terms are unclear) |
+| Confirmed feature or change | specification → task-decomposition → implementation |
+| One bounded code change | implementation → tdd → code-review |
+| Existing defect | diagnosing-bugs → tdd → code-review |
+| Technical uncertainty | research → specification (if a change follows) |
+| Architecture concern | architecture-assessment → codebase-design → specification |
+| Disposable design experiment | prototyping → specification (only after human validates result) |
+| Incoming issue or PR | issue-triage → requirements-discovery (if information is missing) |
+| Change ready for publication | code-review → pull-request-preparation |
+| Completed engineering session | retrospective → (approved guardrail/doc changes only) |
+| Agent instructions or skills need editing | agent-documentation → relevant validation |
+| Context must move to another session | handoff |
+
+## Governance precedence
+1. Root RAECS policy, agent rules, and invariants always take precedence.
+2. Skills provide procedures, not permissions.
+3. Scripts and CI are enforcement gates; a skill cannot waive a failed gate.
+4. Human approval remains mandatory for protected governance, destructive actions, permission changes, and releases.
+5. If two skills conflict, stop and follow the higher-level RAECS rule; record the conflict for human review.
+
+## Invocation limitation
+This index is a routing guide. Automatic skill discovery/invocation depends on the agent runtime and is not guaranteed by the presence of these Markdown files.
