@@ -1,8 +1,12 @@
 # RAECS Engineering Skills
 
-This directory contains RAECS-adapted engineering skills. They operate under the root constitution and policy; they do not grant permissions or override governance.
+This directory contains RAECS-adapted engineering procedures. The root constitution, policy, invariants, and enforcement gates always take precedence. Skills do not grant permissions.
 
-## Integrated skills — first batch
+## Skill count
+18 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/`.
+
+## Index
+- [Skill routing](skill-routing/SKILL.md) — choose the smallest relevant skill sequence.
 - [Requirements discovery](requirements-discovery/SKILL.md) — clarify intent, scope, constraints, and acceptance.
 - [Domain modeling](domain-modeling/SKILL.md) — precise terminology and domain decisions.
 - [Specification](specification/SKILL.md) — turn confirmed needs into testable specs.
@@ -12,10 +16,21 @@ This directory contains RAECS-adapted engineering skills. They operate under the
 - [Bug diagnosis](diagnosing-bugs/SKILL.md) — reproducible, falsifiable debugging.
 - [Code review](code-review/SKILL.md) — requirements, standards, security, and regression review.
 - [Codebase design](codebase-design/SKILL.md) — cohesive modules and testable interfaces.
+- [Architecture assessment](architecture-assessment/SKILL.md) — evidence-backed improvement opportunities.
+- [Prototyping](prototyping/SKILL.md) — isolated experiments that answer one question.
 - [Research](research/SKILL.md) — primary-source, evidence-backed technical research.
+- [Issue triage](issue-triage/SKILL.md) — classify and clarify incoming work.
+- [Pull request preparation](pull-request-preparation/SKILL.md) — concise PR body and merge-risk evidence.
+- [Retrospective](retrospective/SKILL.md) — improve guardrails from session evidence.
+- [Agent documentation](agent-documentation/SKILL.md) — maintain precise instructions and skills.
+- [Handoff](handoff/SKILL.md) — verified context transfer between sessions.
 
-## Operating rule
-Every skill must declare its purpose, entry conditions, procedure, stop conditions, and evidence expected. Skills are guidance, not executable permissions. RAECS scripts remain the enforcement layer. Missing, unavailable, or unrun checks must never be represented as passed.
+## Governance and enforcement
+- [Original constitution skill](../constitution/SKILL.md)
+- [Upstream source audit](../SOURCE-AUDIT.md)
+- [Third-party notices](../THIRD-PARTY-NOTICES.md)
+
+RAECS scripts and CI are the enforcement layer. Missing, unavailable, or unrun checks must never be represented as passed. Automatic skill discovery depends on the agent runtime; this Markdown library alone does not guarantee invocation.
 
 ## Upstream
-Adapted from Matt Pocock's `mattpocock/skills`, pinned to commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`. The upstream project is MIT-licensed; see [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+Curated adaptations from Matt Pocock's `mattpocock/skills`, pinned to `6634aff3416b6cd9cc6ac825ab68349096ff35eb`. See the source audit for all 39 upstream skill decisions.
