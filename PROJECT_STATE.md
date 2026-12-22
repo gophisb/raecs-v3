@@ -1,22 +1,23 @@
 # RAECS Project State
 
-status: INTEGRATION_IN_PROGRESS
+status: INTEGRATION_READY_FOR_VALIDATION
 version: 3.0.0
 baseline: engineering-governance
 integration_branch: integration/matt-pocock-skills-v1
-last_verified: not_yet_verified
+last_verified: pending
 
 ## Current objective
-Preserve the RAECS v3 governance baseline while integrating selected, adapted engineering skills from Matt Pocock's skills repository.
+Preserve the RAECS v3 governance baseline while integrating a curated set of engineering skills from Matt Pocock's skills repository.
 
 ## System posture
-- Existing governance files and enforcement scripts are preserved in this integration branch.
-- Ten adapted engineering skills have been added under SKILLS/engineering/.
-- The root policy, invariants, agent rules, and existing scripts have not been modified.
-- Upstream source is pinned to 6634aff3416b6cd9cc6ac825ab68349096ff35eb and attribution/license notice is recorded.
-- Integration is not complete; the upstream inventory and remaining skill candidates still require review.
-- No automated verification has yet been run on this branch.
-- Human review is required before merging into main or changing governance.
+- 18 RAECS-adapted engineering skills are present under SKILLS/engineering/.
+- The original constitution skill remains under SKILLS/constitution/.
+- The 39 upstream SKILL.md files at the pinned commit were inventoried and classified in SKILLS/SOURCE-AUDIT.md.
+- Upstream-specific tracker, subagent, worktree, Claude Code, and environment assumptions were excluded or adapted.
+- Upstream source is pinned to 6634aff3416b6cd9cc6ac825ab68349096ff35eb; MIT attribution and notice are recorded.
+- Root governance policy, invariants, and agent rules remain unchanged.
+- Validation and CI results are pending; this branch is not yet approved for release.
+- Human review is required before merge to main.
 
 ## Operational log
 See OPLOG/2026-12.log for integration activity.
