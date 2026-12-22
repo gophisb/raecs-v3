@@ -12,7 +12,7 @@ RAECS is an engineering-governance baseline for AI agents. Its purpose is not to
 
 The RAECS constitution and policy govern all skills. Skills provide repeatable engineering procedures; they do not grant permissions or override human approval requirements.
 
-- [Engineering skills index (18 skills)](SKILLS/engineering/README.md)
+- [Engineering skills index (22 skills)](SKILLS/engineering/README.md)
 - [Upstream inventory and integration decisions](SKILLS/SOURCE-AUDIT.md)
 - [Original constitution skill](SKILLS/constitution/SKILL.md)
 - [Third-party notices and attribution](SKILLS/THIRD-PARTY-NOTICES.md)
