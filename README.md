@@ -6,13 +6,15 @@ RAECS is an engineering-governance baseline for AI agents. Its purpose is not to
 
 ## Core chain
 
-**Policy → Agent Rules → Invariants → Skills & Execution → Verification → Logging → Decision Review → Checkpoint/Release**
+**Policy → Agent Rules → Invariants → Skill Routing → Engineering Skills & Execution → Verification → Logging → Decision Review → Checkpoint/Release**
 
 ## Skills
 
 The RAECS constitution and policy govern all skills. Skills provide repeatable engineering procedures; they do not grant permissions or override human approval requirements.
 
-- [Engineering skills index](SKILLS/engineering/README.md)
+- [Engineering skills index (18 skills)](SKILLS/engineering/README.md)
+- [Upstream inventory and integration decisions](SKILLS/SOURCE-AUDIT.md)
+- [Original constitution skill](SKILLS/constitution/SKILL.md)
 - [Third-party notices and attribution](SKILLS/THIRD-PARTY-NOTICES.md)
 
 ## Quick start
@@ -30,7 +32,7 @@ bash scripts/dependency-audit.sh
 bash scripts/verify-invariants.sh --report
 ```
 
-Do not assume a named gate exists unless its script is present. Some advanced controls described in earlier documentation may require implementation or restoration; verify the current `scripts/` directory before invoking them.
+Do not assume a named gate exists unless its script is present. Verify the current `scripts/` directory before invoking a gate.
 
 For an application repository, run the applicable gates from the repository root after integrating the governance files and scripts.
 
@@ -42,7 +44,7 @@ For an application repository, run the applicable gates from the repository root
 - `ARCHITECTURE.md` — system model.
 - `PROJECT_STATE.md` — continuity and current posture.
 - `TASK_LEDGER.md` — bounded work tracking.
-- `SKILLS/` — governed engineering procedures and third-party notices.
+- `SKILLS/` — governed engineering procedures, source audit, and third-party notices.
 - `DECISIONS/` — ADR/AAR records and templates.
 - `OPLOG/` — operational audit trail.
 - `EVALS/` — release evidence.
@@ -61,7 +63,7 @@ For an application repository, run the applicable gates from the repository root
 
 ## Safety model
 
-Governance changes, permission expansion, destructive actions, security-boundary changes, and production releases require human approval. A failed mandatory gate blocks checkpoint/release. Skills are advisory procedures; scripts and policy are the enforcement mechanisms.
+Governance changes, permission expansion, destructive actions, security-boundary changes, and production releases require human approval. A failed mandatory gate blocks checkpoint/release. Skills are advisory procedures; scripts and CI are the enforcement mechanisms.
 
 ## License
 Add the project's chosen open-source license before public distribution.
