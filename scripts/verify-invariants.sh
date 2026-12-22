@@ -66,7 +66,7 @@ if [[ -d OPLOG ]]; then ok "INV-U010" "OPLOG directory exists"; else violate "IN
 if [[ -f RAECS_POLICY.yaml ]]; then
   if bash scripts/validate-policy.sh >/dev/null; then
     ok "INV-G001" "RAECS policy validates"
-    ok "INV-L001..INV-L006" "Learning policy enforces privacy, evidence, human approval, no auto-merge, and out-of-request operation"
+    skip "INV-L001..INV-L006 runtime enforcement (policy declarations validated; runtime learning components are pending)"
   else
     violate "INV-G001" "RAECS policy validation failed"
     violate "INV-L001..INV-L006" "Learning governance boundaries failed validation"
