@@ -1,21 +1,25 @@
 # RAECS Project State
 
-status: FINAL
+status: INTEGRATION_IN_PROGRESS
 version: 3.0.0
 baseline: engineering-governance
-last_verified: 2026-09-07
+integration_branch: integration/matt-pocock-skills-v1
+last_verified: not_yet_verified
 
 ## Current objective
-Maintain a stable, auditable governance baseline for autonomous engineering agents.
+Preserve the RAECS v3 governance baseline while integrating selected, adapted engineering skills from Matt Pocock's skills repository.
 
 ## System posture
-- Governance files present.
-- Verification scripts are fail-closed for mandatory validation errors.
-- No application build is assumed; application-specific gates activate when application artifacts exist.
-- Governance changes require human approval.
+- Existing governance files and enforcement scripts are preserved in this integration branch.
+- Ten adapted engineering skills have been added under SKILLS/engineering/.
+- The root policy, invariants, agent rules, and existing scripts have not been modified.
+- Upstream source is pinned to 6634aff3416b6cd9cc6ac825ab68349096ff35eb and attribution/license notice is recorded.
+- Integration is not complete; the upstream inventory and remaining skill candidates still require review.
+- No automated verification has yet been run on this branch.
+- Human review is required before merging into main or changing governance.
 
 ## Operational log
-<!-- checkpoint.sh appends entries below -->
+See OPLOG/2026-12.log for integration activity.
 
 ## SLO metrics
 - mission_success_rate: not_measured
@@ -24,5 +28,4 @@ Maintain a stable, auditable governance baseline for autonomous engineering agen
 - invariant_violations: not_measured
 
 ## Release evidence
-See `EVALS/` and `OPLOG/` for verification records.
-- [2026-09-07T18:57:49Z] [agent] [unknown] [RAECS-SMOKE] release baseline smoke test — DEFCON-5
+No release evidence has been generated for this integration branch.
