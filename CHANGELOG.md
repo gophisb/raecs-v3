@@ -8,8 +8,8 @@
 - Hardened verification and checkpoint scripts for fail-closed behavior.
 
 ## Integration branch — 2026-12-22
-- Added 18 curated RAECS engineering skills and a skill-routing guide.
-- Added a source audit classifying all 39 upstream skill files at a pinned commit.
+- Added 22 curated RAECS engineering skills and a skill-routing guide.
+- Added a source audit classifying all 39 upstream skill files at a pinned commit; 24 are represented by adaptations and 15 are deferred or excluded.
 - Preserved the original constitution and root governance controls.
 - Recorded MIT attribution and license notice.
 - Validation is pending; this is not a release or main-branch merge.
