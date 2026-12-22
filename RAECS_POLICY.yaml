@@ -1,6 +1,6 @@
-# RAECS v3.0 — Machine Policy
+# RAECS v3.1.0 — Machine Policy
 # Governance changes require ADR + human approval + version bump.
-version: "3.0.0"
+version: "3.1.0"
 status: final
 
 system:
@@ -89,6 +89,39 @@ quality:
     - "release gate"
   evidence_rule: "Never claim an unperformed verification"
   reproducibility: "lock dependencies when a package manager is used"
+
+learning:
+  mode: "governed-propose-only"
+  loops:
+    query_curation: "scheduled out-of-request; disabled until an approved adapter exists"
+    failure_review: "scheduled out-of-request; sanitized evidence only"
+  sources:
+    approved:
+      - "human-authored successful queries"
+      - "sanitized OPLOG/AAR/session evidence"
+    raw_transcripts: false
+  admission:
+    require:
+      - "actionable"
+      - "generalizable"
+      - "non_obvious"
+      - "provenance"
+      - "objective_evidence"
+      - "privacy_review"
+      - "policy_conflict_check"
+      - "human_approval"
+    activation: "human-only"
+    automatic_activation: false
+    review_or_expiry: "required"
+  proposals:
+    delivery: "separate branch and pull request"
+    agent_self_approval: false
+    auto_merge: false
+    autonomous_governance_mutation: false
+  data:
+    semantic_index: "optional derived index; never authoritative"
+    external_processing: "explicit human approval and documented data-flow review required"
+    active_request_mutation: false
 
 governance:
   policy_change: "ADR + human approval + version bump"
