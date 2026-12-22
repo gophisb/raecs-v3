@@ -1,4 +1,4 @@
-# RAECS v3.0
+# RAECS v3.1.0
 
 **Rafeeq Autonomous Engineering Command System**
 
@@ -6,7 +6,7 @@ RAECS is an engineering-governance baseline for AI agents. Its purpose is not to
 
 ## Core chain
 
-**Policy → Agent Rules → Invariants → Execution → Verification → Logging → Decision Review → Checkpoint/Release**
+**Policy → Agent Rules → Invariants → Execution → Verification → Logging → Learning Review → Decision Review → Checkpoint/Release**
 
 ## Quick start
 
@@ -28,15 +28,22 @@ For an application repository, run the same gates from the repository root after
 ## Repository map
 
 - `AGENTS.md` — agent operating rules.
-- `INVARIANTS.md` — non-negotiable system properties.
-- `RAECS_POLICY.yaml` — machine-readable policy.
-- `ARCHITECTURE.md` — system model.
+- `INVARIANTS.md` — non-negotiable system properties, including learning boundaries.
+- `RAECS_POLICY.yaml` — machine-readable policy and propose-only learning controls.
+- `ARCHITECTURE.md` — system model and governed learning flow.
 - `PROJECT_STATE.md` — continuity and current posture.
-- `TASK_LEDGER.md` — bounded work tracking.
+- `TASK_LEDGER.md` — bounded work tracking and learning implementation backlog.
 - `DECISIONS/` — ADR/AAR records and templates.
-- `OPLOG/` — operational audit trail.
-- `EVALS/` — release evidence.
+- `OPLOG/` — operational audit trail and source evidence.
+- `EVALS/` — release evidence and the `CONTINUOUS-IMPROVEMENT.md` learning specification.
 - `scripts/` — repeatable enforcement gates.
+
+## Continuous learning boundary
+
+RAECS V3.1 defines two periodic, out-of-request review loops: query-knowledge curation and recurring-failure analysis. Both produce non-authoritative candidates. A candidate must be actionable, generalizable, non-obvious, evidence-backed, privacy-reviewed, and explicitly approved by a human before activation. Improvement proposals use separate branches and pull requests; self-approval and auto-merge are prohibited.
+
+The current change establishes the governance specification only. Runtime collectors, schedulers, semantic indexes, and automated PR drafting are not yet implemented. See [the continuous-improvement specification](EVALS/CONTINUOUS-IMPROVEMENT.md) and [its ADR](DECISIONS/ADR-20261222-001-continuous-learning.md).
+
 - `scripts/security-scan.sh` — scans for hidden files, unapproved executables, hooks, persistence artifacts, and high-risk commands.
 - `RAECS_INTENT.yaml` — records approved purpose, paths, forbidden actions, and human-approval boundaries.
 - `RAECS_EXECUTABLES_ALLOWLIST.txt` — explicit allowlist for executable files.
@@ -55,7 +62,7 @@ The advanced controls are deliberately honest about their boundary. Intent manif
 
 ## Safety model
 
-Governance changes, permission expansion, destructive actions, security-boundary changes, and production releases require human approval. A failed mandatory gate blocks checkpoint/release.
+Governance changes, permission expansion, destructive actions, security-boundary changes, learning-memory activation, and production releases require human approval. A failed mandatory gate blocks checkpoint/release.
 
 ## License
 Add the project's chosen open-source license before public distribution.
