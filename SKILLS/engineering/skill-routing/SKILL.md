@@ -11,6 +11,7 @@ Choose only skills needed for the task. Do not invoke every skill by default.
 | Task signal | Skill sequence |
 |---|---|
 | Unclear request or material ambiguity | requirements-discovery → domain-modeling (if domain terms are unclear) |
+| Large initiative with an unclear route | wayfinding → research / requirements-discovery / prototyping as decision types require |
 | Confirmed feature or change | specification → task-decomposition → implementation |
 | One bounded code change | implementation → tdd → code-review |
 | Existing defect | diagnosing-bugs → tdd → code-review |
@@ -18,6 +19,9 @@ Choose only skills needed for the task. Do not invoke every skill by default.
 | Architecture concern | architecture-assessment → codebase-design → specification |
 | Disposable design experiment | prototyping → specification (only after human validates result) |
 | Incoming issue or PR | issue-triage → requirements-discovery (if information is missing) |
+| External stakeholder knowledge is required asynchronously | stakeholder-questionnaire → requirements-discovery |
+| Human-only setup, dashboard, or provisioning steps | guided-setup |
+| User explicitly wants to learn an engineering concept | engineering-teaching |
 | Change ready for publication | code-review → pull-request-preparation |
 | Completed engineering session | retrospective → (approved guardrail/doc changes only) |
 | Agent instructions or skills need editing | agent-documentation → relevant validation |
