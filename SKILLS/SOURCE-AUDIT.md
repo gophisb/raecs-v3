@@ -4,7 +4,7 @@ Upstream: https://github.com/mattpocock/skills
 Pinned commit: `6634aff3416b6cd9cc6ac825ab68349096ff35eb`  
 Inventory: 39 files named `SKILL.md` at the pinned commit.
 
-## Integrated or adapted (18 upstream workflows represented in 18 RAECS engineering skills)
+## Integrated or adapted (22 upstream workflows represented in 22 RAECS engineering skills)
 
 | Upstream skill | RAECS destination | Decision |
 |---|---|---|
@@ -27,22 +27,22 @@ Inventory: 39 files named `SKILL.md` at the pinned commit.
 | grilling + grill-me | engineering/requirements-discovery | Merged |
 | writing-for-agents | engineering/agent-documentation | Adapted |
 | handoff | engineering/handoff | Adapted |
+| wayfinder | engineering/wayfinding | Adapted; tracker operations require approval |
+| wizard | engineering/guided-setup | Adapted; secrets remain outside chat and logs |
+| teach | engineering/engineering-teaching | Adapted to short, goal-linked engineering lessons |
+| to-questionnaire | engineering/stakeholder-questionnaire | Adapted; external sending requires approval |
 
-## Deferred or excluded
+## Deferred or excluded (15 upstream files)
 
 | Upstream skill(s) | Decision | Reason |
 |---|---|---|
-| ask-matt | Deferred | Upstream catalog router replaced by the RAECS skill-routing map. |
+| ask-matt | Deferred | Upstream catalog router is replaced by the RAECS skill-routing map. |
 | setup-matt-pocock-skills | Excluded | Installs/configures a specific upstream environment; not portable RAECS governance. |
-| wayfinder | Deferred | Depends on an issue-tracker map and workflow not configured in this repository. |
-| wizard | Deferred | Environment-specific interactive terminal workflow; inspect before any adoption. |
-| teach | Deferred | Learning-workspace workflow, not a core engineering execution skill. |
-| to-questionnaire | Deferred | Recipient-specific async discovery; can be added if a real RAECS workflow needs it. |
-| wait-what | Deferred | Conversation repair/style instruction, not an engineering procedure. |
+| wait-what | Deferred | Conversation-repair style prompt, not a distinct engineering procedure. |
 | claude-handoff, ea, loop-me, perfect-docs, setup-ts-deep-modules, software-factory, writing-beats, writing-fragments, writing-shape | Excluded for this pass | Marked in-progress upstream at the pinned revision; require separate maturity and dependency review. |
 | git-guardrails-claude-code | Deferred | Claude Code-specific; RAECS already has Git integrity controls. |
-| migrate-to-shoehorn | Excluded | Specific migration utility, unrelated to RAECS core. |
-| scaffold-exercises | Deferred | Training/exercise workflow, not needed for governed project execution. |
+| migrate-to-shoehorn | Excluded | Specific TypeScript testing utility migration, unrelated to RAECS core. |
+| scaffold-exercises | Excluded | Bound to a specific course repository and linter, not portable engineering governance. |
 
 ## Integration boundary
 
