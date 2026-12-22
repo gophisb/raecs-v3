@@ -3,7 +3,7 @@
 This directory contains RAECS-adapted engineering procedures. The root constitution, policy, invariants, and enforcement gates always take precedence. Skills do not grant permissions.
 
 ## Skill count
-18 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/`.
+22 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/`.
 
 ## Index
 - [Skill routing](skill-routing/SKILL.md) — choose the smallest relevant skill sequence.
@@ -24,6 +24,10 @@ This directory contains RAECS-adapted engineering procedures. The root constitut
 - [Retrospective](retrospective/SKILL.md) — improve guardrails from session evidence.
 - [Agent documentation](agent-documentation/SKILL.md) — maintain precise instructions and skills.
 - [Handoff](handoff/SKILL.md) — verified context transfer between sessions.
+- [Wayfinding](wayfinding/SKILL.md) — map large initiatives into decisions before implementation.
+- [Guided setup](guided-setup/SKILL.md) — safely guide human-only setup and provisioning steps.
+- [Engineering teaching](engineering-teaching/SKILL.md) — short, goal-linked lessons with retrieval practice.
+- [Stakeholder questionnaire](stakeholder-questionnaire/SKILL.md) — capture asynchronous stakeholder knowledge.
 
 ## Governance and enforcement
 - [Original constitution skill](../constitution/SKILL.md)
