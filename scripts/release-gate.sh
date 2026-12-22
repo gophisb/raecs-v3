@@ -38,7 +38,7 @@ missing = [p for p in required if not Path(p).is_file()]
 if missing:
     raise SystemExit(f"Missing release files: {missing}")
 policy = Path("RAECS_POLICY.yaml").read_text()
-for marker in ("version: \"3.0.0\"", "status: final", "stop_the_line: true"):
+for marker in ("version: \"3.1.0\"", "status: final", "stop_the_line: true"):
     if marker not in policy:
         raise SystemExit(f"Policy marker missing: {marker}")
 print("  ✓ final governance markers present")
