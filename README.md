@@ -6,9 +6,18 @@ RAECS is an engineering-governance baseline for AI agents. Its purpose is not to
 
 ## Core chain
 
-**Policy → Agent Rules → Invariants → Execution → Verification → Logging → Decision Review → Checkpoint/Release**
+**Policy → Agent Rules → Invariants → Skills & Execution → Verification → Logging → Decision Review → Checkpoint/Release**
+
+## Skills
+
+The RAECS constitution and policy govern all skills. Skills provide repeatable engineering procedures; they do not grant permissions or override human approval requirements.
+
+- [Engineering skills index](SKILLS/engineering/README.md)
+- [Third-party notices and attribution](SKILLS/THIRD-PARTY-NOTICES.md)
 
 ## Quick start
+
+Run only scripts present in this repository and applicable to the project. Examples of current files include:
 
 ```bash
 bash scripts/validate-policy.sh
@@ -18,12 +27,12 @@ bash scripts/intent-check.sh
 bash scripts/permissions-check.sh
 bash scripts/status-report.sh
 bash scripts/dependency-audit.sh
-bash scripts/consensus-gate.sh
-bash scripts/evidence-chain.sh verify
 bash scripts/verify-invariants.sh --report
 ```
 
-For an application repository, run the same gates from the repository root after integrating the `scripts/` and governance files.
+Do not assume a named gate exists unless its script is present. Some advanced controls described in earlier documentation may require implementation or restoration; verify the current `scripts/` directory before invoking them.
+
+For an application repository, run the applicable gates from the repository root after integrating the governance files and scripts.
 
 ## Repository map
 
@@ -33,6 +42,7 @@ For an application repository, run the same gates from the repository root after
 - `ARCHITECTURE.md` — system model.
 - `PROJECT_STATE.md` — continuity and current posture.
 - `TASK_LEDGER.md` — bounded work tracking.
+- `SKILLS/` — governed engineering procedures and third-party notices.
 - `DECISIONS/` — ADR/AAR records and templates.
 - `OPLOG/` — operational audit trail.
 - `EVALS/` — release evidence.
@@ -43,19 +53,15 @@ For an application repository, run the same gates from the repository root after
 - `scripts/dependency-audit.sh` — audits supported application dependencies when manifests exist.
 - `scripts/static-analysis.sh` — runs ShellCheck, Bandit, or Semgrep when applicable and available.
 - `scripts/git-integrity.sh` — checks hooks, protected governance changes, and diff integrity.
-- `scripts/consensus-gate.sh` — requires independent security, Git, and static-analysis controls to agree.
-- `scripts/evidence-chain.sh` — maintains a tamper-evident local hash chain for evidence records.
 - `scripts/sandbox-exec.sh` — fail-closed Linux namespace wrapper with network disabled by default.
 - `scripts/artifact-sign.sh` — creates SHA-256 manifests and optionally GPG-signs artifacts.
 - `RAECS_ROLES.yaml` and `scripts/permissions-check.sh` — centralized roles and separation-of-duties rules.
 - `scripts/status-report.sh` — prints a local operational status report.
 - `scripts/evidence-export.sh` — creates a portable, hashed evidence bundle without application secrets by default.
 
-The advanced controls are deliberately honest about their boundary. Intent manifests validate declared scope but cannot read an agent's mind; local evidence chains detect later tampering but are not a distributed notarization service; consensus combines independent local gates but is not three independent security experts; and static analysis cannot prove the absence of every zero-day. Production or military use additionally requires isolated execution, signed artifacts, protected branches, external key management, network controls, incident response, redundancy, and formal certification.
-
 ## Safety model
 
-Governance changes, permission expansion, destructive actions, security-boundary changes, and production releases require human approval. A failed mandatory gate blocks checkpoint/release.
+Governance changes, permission expansion, destructive actions, security-boundary changes, and production releases require human approval. A failed mandatory gate blocks checkpoint/release. Skills are advisory procedures; scripts and policy are the enforcement mechanisms.
 
 ## License
 Add the project's chosen open-source license before public distribution.
