@@ -1,21 +1,27 @@
 # RAECS Project State
 
-status: FINAL
+status: INTEGRATION_READY_FOR_VALIDATION
 version: 3.0.0
 baseline: engineering-governance
-last_verified: 2026-09-07
+integration_branch: integration/matt-pocock-skills-v1
+last_verified: pending
 
 ## Current objective
-Maintain a stable, auditable governance baseline for autonomous engineering agents.
+Preserve the RAECS v3 governance baseline while integrating a curated set of engineering skills from Matt Pocock's skills repository.
 
 ## System posture
-- Governance files present.
-- Verification scripts are fail-closed for mandatory validation errors.
-- No application build is assumed; application-specific gates activate when application artifacts exist.
-- Governance changes require human approval.
+- 22 RAECS-adapted engineering skills are present under SKILLS/engineering/.
+- The original constitution skill remains under SKILLS/constitution/ (23 skill files total including the constitution).
+- All 39 upstream SKILL.md files at the pinned commit were inventoried and classified in SKILLS/SOURCE-AUDIT.md.
+- 24 upstream skill files are represented by 22 adapted RAECS skills; 15 remain deferred or excluded with reasons.
+- Upstream-specific tracker, subagent, worktree, Claude Code, and environment assumptions were excluded or adapted.
+- Upstream source is pinned to 6634aff3416b6cd9cc6ac825ab68349096ff35eb; MIT attribution and notice are recorded.
+- Root governance policy, invariants, and agent rules remain unchanged.
+- Validation and CI results are pending; this branch is not yet approved for release.
+- Human review is required before merge to main.
 
 ## Operational log
-<!-- checkpoint.sh appends entries below -->
+See OPLOG/2026-12.log for integration activity.
 
 ## SLO metrics
 - mission_success_rate: not_measured
@@ -24,5 +30,4 @@ Maintain a stable, auditable governance baseline for autonomous engineering agen
 - invariant_violations: not_measured
 
 ## Release evidence
-See `EVALS/` and `OPLOG/` for verification records.
-- [2026-09-07T18:57:49Z] [agent] [unknown] [RAECS-SMOKE] release baseline smoke test — DEFCON-5
+No release evidence has been generated for this integration branch.
