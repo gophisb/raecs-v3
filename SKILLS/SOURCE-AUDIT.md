@@ -32,6 +32,12 @@ Inventory: 39 files named `SKILL.md` at the pinned commit.
 | teach | engineering/engineering-teaching | Adapted to short, goal-linked engineering lessons |
 | to-questionnaire | engineering/stakeholder-questionnaire | Adapted; external sending requires approval |
 
+## Additional human-supplied skill
+
+| Source | RAECS destination | Decision |
+|---|---|---|
+| Human-provided `frontend-design` guidance | engineering/frontend-design | Adapted for RAECS; two-pass design review, product-specific visual identity, accessibility, explicit approval, bounded implementation, and evidence-based verification added |
+
 ## Deferred or excluded (15 upstream files)
 
 | Upstream skill(s) | Decision | Reason |

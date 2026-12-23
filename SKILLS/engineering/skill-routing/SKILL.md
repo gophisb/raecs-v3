@@ -18,6 +18,7 @@ Choose only skills needed for the task. Do not invoke every skill by default.
 | Technical uncertainty | research → specification (if a change follows) |
 | Architecture concern | architecture-assessment → codebase-design → specification |
 | Disposable design experiment | prototyping → specification (only after human validates result) |
+| New UI, visual refinement, or interface redesign | requirements-discovery → frontend-design → human approval → specification → implementation → tdd → code-review |
 | Incoming issue or PR | issue-triage → requirements-discovery (if information is missing) |
 | External stakeholder knowledge is required asynchronously | stakeholder-questionnaire → requirements-discovery |
 | Human-only setup, dashboard, or provisioning steps | guided-setup |
@@ -33,6 +34,7 @@ Choose only skills needed for the task. Do not invoke every skill by default.
 3. Scripts and CI are enforcement gates; a skill cannot waive a failed gate.
 4. Human approval remains mandatory for protected governance, destructive actions, permission changes, and releases.
 5. If two skills conflict, stop and follow the higher-level RAECS rule; record the conflict for human review.
+6. frontend-design requires inspection and an approved design plan before modifying an existing interface; it cannot authorize scope expansion or bypass project-specific approvals.
 
 ## Invocation limitation
 This index is a routing guide. Automatic skill discovery/invocation depends on the agent runtime and is not guaranteed by the presence of these Markdown files.
