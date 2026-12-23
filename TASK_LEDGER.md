@@ -7,6 +7,7 @@ RAECS uses explicit task IDs to keep agent work bounded and auditable.
 | RAECS-300 | Establish v3.0 governance baseline | DONE | human/agent | repository baseline |
 | RAECS-301 | Harden verification scripts | DONE | agent | `scripts/` |
 | RAECS-302 | Run release verification | PENDING | release operator | `EVALS/` |
+| RAECS-303 | Add governed frontend-design skill and routing | IN_PROGRESS | agent | `SKILLS/engineering/frontend-design/SKILL.md`; ADR-20261223-001 |
 
 ## Rules
 - Every material task gets a unique ID.
