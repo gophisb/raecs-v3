@@ -1,0 +1,31 @@
+name: Constitutional Enforcement Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+      - draft/constitution-v1-2026-12-24
+  push:
+    branches:
+      - draft/constitution-enforcement-v1-2026-12-24
+
+jobs:
+  constitution-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install validator dependency
+        run: python -m pip install pyyaml
+      - name: Check shell syntax
+        run: bash -n scripts/git-integrity.sh scripts/validate-policy.sh scripts/release-gate.sh
+      - name: Validate constitutional artifacts
+        run: python3 scripts/constitution_check.py
+      - name: Run negative tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validate machine policy
+        run: bash scripts/validate-policy.sh
