@@ -3,38 +3,46 @@
 RAECS is a governance layer around engineering agents. It does not replace the application; it constrains how changes are proposed, executed, verified, recorded, and released.
 
 ```text
-Human Authority
-      │
-      ▼
-RAECS_POLICY.yaml ──► AGENTS.md
-      │                   │
-      ▼                   ▼
-INVARIANTS.md ─────► Agent Task Scope
-      │                   │
-      └───────┬───────────┘
-              ▼
-        Engineering Work
-              │
-      ┌───────┴────────┐
-      ▼                ▼
-Health / Tests    Invariant Gate
-      │                │
-      └───────┬────────┘
-              ▼
-      OPLOG + PROJECT_STATE
-              │
-       ┌──────┴──────┐
-       ▼             ▼
-      ADR           AAR
-       │             │
-       └──────┬──────┘
-              ▼
-        Checkpoint / Release
+External law / platform / mandatory safety constraints
+                         │
+                         ▼
+                  Human Authority
+                         │
+                         ▼
+                 CONSTITUTION.md
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+   CONSTITUTION_SUPPLEMENT.md   INVARIANTS.md
+              │                     │
+              └──────────┬──────────┘
+                         ▼
+                 RAECS_POLICY.yaml
+                         │
+                         ▼
+                      AGENTS.md
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+       Roles / Permissions      Skills (procedures)
+              │                     │
+              └──────────┬──────────┘
+                         ▼
+              Scripts / CI / Integrations
+                         │
+                         ▼
+          Tests / Evidence / OPLOG / ADR / AAR
+                         │
+                         ▼
+                Checkpoint / Release
 ```
 
 ## Separation of concerns
-- Policy defines machine-readable boundaries.
-- Agent rules define operating behavior.
+- The ratified Constitution defines the highest internal authority; until ratification, the existing approved baseline remains in force.
+- The Supplement translates constitutional requirements into subordinate operational controls.
+- Policy defines machine-readable boundaries consistent with the higher governance instruments.
+- Agent rules define operating behavior within the approved hierarchy.
+- Skills define procedures only and never grant authority.
 - Invariants define non-negotiable properties.
 - Scripts enforce repeatable gates.
 - OPLOG records operations.
