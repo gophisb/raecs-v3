@@ -3,7 +3,7 @@
 This directory contains RAECS-adapted engineering procedures. The root constitution, policy, invariants, and enforcement gates always take precedence. Skills do not grant permissions.
 
 ## Skill count
-24 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/` (25 skill files total).
+25 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/` (26 skill files total).
 
 ## Index
 - [Skill routing](skill-routing/SKILL.md) — choose the smallest relevant skill sequence.
@@ -16,6 +16,7 @@ This directory contains RAECS-adapted engineering procedures. The root constitut
 - [Bug diagnosis](diagnosing-bugs/SKILL.md) — reproducible, falsifiable debugging.
 - [Code review](code-review/SKILL.md) — requirements, standards, security, and regression review.
 - [Codebase design](codebase-design/SKILL.md) — cohesive modules and testable interfaces.
+- [SOLID design principles](solid-design/SKILL.md) — apply SRP, OCP, LSP, ISP, and DIP proportionately, with agent capability and security boundaries.
 - [Architecture assessment](architecture-assessment/SKILL.md) — evidence-backed improvement opportunities.
 - [Prototyping](prototyping/SKILL.md) — isolated experiments that answer one question.
 - [Research](research/SKILL.md) — primary-source, evidence-backed technical research.
