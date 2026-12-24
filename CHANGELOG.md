@@ -2,6 +2,16 @@
 
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
+## 3.1.0-dev — 2026-12-24
+- Added the MIT LICENSE and declared it in README and RAECS_INTENT.yaml.
+- Added a full gate test suite (`scripts/tests/test_gates_positive.py`,
+  `scripts/tests/test_gates_negative.py`, `scripts/tests/_fixtures.py`):
+  every gate must pass on a clean tree, and every gate must fail closed
+  when its contract is violated.
+- Fixed `scripts/status-report.sh` to handle a missing
+  `scripts/evidence-chain.sh` gracefully instead of leaking a raw shell
+  error, and to exit non-zero when intent or role checks are invalid.
+
 ## 3.0.0 — 2026-09-07
 - Established the final RAECS v3.0 governance baseline.
 - Added machine-readable policy, agent rules, invariants, architecture, runbook, task ledger, ADR/AAR templates, and release evaluation.

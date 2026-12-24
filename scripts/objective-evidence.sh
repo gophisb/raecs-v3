@@ -12,7 +12,7 @@ RUNLOG="EVALS/VERIFICATION_LOG.txt"
 run_check() {
   local id="$1" cmd="$2"
   printf '### %s\n$ %s\n' "$id" "$cmd" >> "$RUNLOG"
-  if bash -c "$cmd" >>"$RUNLOG" 2>&1; then
+  if sh -c "$cmd" >>"$RUNLOG" 2>&1; then
     printf 'RESULT %s PASS\n' "$id" >> "$RUNLOG"
   else
     local rc=$?

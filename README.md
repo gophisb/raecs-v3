@@ -68,4 +68,4 @@ For an application repository, run the applicable gates from the repository root
 Governance changes, permission expansion, destructive actions, security-boundary changes, and production releases require human approval. A failed mandatory gate blocks checkpoint/release. Skills are advisory procedures; scripts and CI are the enforcement mechanisms.
 
 ## License
-Add the project's chosen open-source license before public distribution.
+MIT — see [LICENSE](LICENSE).

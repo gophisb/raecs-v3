@@ -11,3 +11,9 @@ coverage/
 .DS_Store
 .vscode/
 .idea/
+__pycache__/
+*.pyc
+EVALS/raecs-evidence-*.tar.gz
+EVALS/raecs-evidence-*.tar.gz.sha256
+EVALS/OBJECTIVE_EVIDENCE.txt
+EVALS/VERIFICATION_LOG.txt
