@@ -149,9 +149,9 @@ class ScopeCheckCliTests(unittest.TestCase):
             script_source.read_text(encoding="utf-8"), encoding="utf-8"
         )
         (root / "RAECS_INTENT.yaml").write_text(
-            'allowed_paths:\\n  - "src/"\\n', encoding="utf-8"
+            'allowed_paths:\n  - "src/"\n', encoding="utf-8"
         )
-        (root / "src/app.py").write_text("baseline\\n", encoding="utf-8")
+        (root / "src/app.py").write_text("baseline\n", encoding="utf-8")
         self.git(root, "init", "-q")
         self.git(root, "config", "user.name", "RAECS Test")
         self.git(root, "config", "user.email", "raecs-test@example.invalid")
@@ -188,7 +188,7 @@ class ScopeCheckCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             base = self.make_repo(root)
-            (root / "src/app.py").write_text("changed\\n", encoding="utf-8")
+            (root / "src/app.py").write_text("changed\n", encoding="utf-8")
             result = self.run_scope_check(root, base)
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("Result: PASS", result.stdout)
@@ -197,7 +197,7 @@ class ScopeCheckCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             base = self.make_repo(root)
-            (root / "outside.txt").write_text("not allowed\\n", encoding="utf-8")
+            (root / "outside.txt").write_text("not allowed\n", encoding="utf-8")
             result = self.run_scope_check(root, base)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("outside.txt", result.stdout)
