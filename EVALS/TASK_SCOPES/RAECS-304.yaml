@@ -1,0 +1,16 @@
+version: "1"
+task_id: "RAECS-304"
+status: "approved"
+purpose: "Implement fail-closed enforcement of immutable per-task file scope alongside the existing project-level allowed_paths check."
+allowed_paths:
+  - "scripts/scope_check.py"
+  - "scripts/tests/test_scope_check.py"
+  - "scripts/release-gate.sh"
+  - "README.md"
+acceptance_criteria:
+  - "Load the task contract only from the task-base commit, never from the working tree."
+  - "Require a valid task ID and an IN_PROGRESS ledger entry at the task base."
+  - "Require explicit task authorization and a non-empty, validated path allowlist."
+  - "Reject changed paths outside either project-level or task-level scope."
+  - "Fail closed on missing, malformed, mismatched, or unavailable task authorization."
+  - "Preserve existing project-level scope behavior and regression coverage."
