@@ -26,6 +26,7 @@ bash scripts/validate-policy.sh
 bash scripts/health-check.sh
 bash scripts/security-scan.sh --report
 bash scripts/intent-check.sh
+python3 scripts/scope-check.py
 bash scripts/permissions-check.sh
 bash scripts/status-report.sh
 bash scripts/dependency-audit.sh
@@ -51,6 +52,7 @@ For an application repository, run the applicable gates from the repository root
 - `scripts/` — repeatable enforcement gates.
 - `scripts/security-scan.sh` — scans for hidden files, unapproved executables, hooks, persistence artifacts, and high-risk commands.
 - `RAECS_INTENT.yaml` — records approved purpose, paths, forbidden actions, and human-approval boundaries.
+- `scripts/scope-check.py` — fails closed when changed or untracked files fall outside the intent allowlist; directory entries must end in `/` and wildcard patterns are rejected.
 - `RAECS_EXECUTABLES_ALLOWLIST.txt` — explicit allowlist for executable files.
 - `scripts/dependency-audit.sh` — audits supported application dependencies when manifests exist.
 - `scripts/static-analysis.sh` — runs ShellCheck, Bandit, or Semgrep when applicable and available.
