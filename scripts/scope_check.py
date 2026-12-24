@@ -176,6 +176,90 @@ def load_rules(root: Path) -> list[tuple[str, bool]]:
     return validate_allowed_paths(data.get("allowed_paths"))
 
 
+
+def determine_task_id(root: Path) -> tuple[str, str]:
+    task_id = os.environ.get("RAECS_TASK_ID", "").strip()
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    event_task_id = ""
+    if event_path:
+        try:
+            event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ScopeCheckError(f"cannot read GitHub event payload for task ID: {exc}") from exc
+        if not isinstance(event, dict):
+            raise ScopeCheckError("GitHub event payload must be a JSON object")
+        pull_request = event.get("pull_request")
+        if isinstance(pull_request, dict):
+            body = pull_request.get("body") or ""
+            if not isinstance(body, str):
+                raise ScopeCheckError("pull request body is malformed")
+            matches = re.findall(r"(?m)^\s*\[RAECS-TASK-ID:\s*(RAECS-[A-Z0-9]+)\s*\]\s*$", body)
+            if len(matches) != 1:
+                raise ScopeCheckError(
+                    "pull request body must contain exactly one task marker: [RAECS-TASK-ID: RAECS-XXX]"
+                )
+            event_task_id = matches[0]
+    if task_id and event_task_id and task_id != event_task_id:
+        raise ScopeCheckError("RAECS_TASK_ID conflicts with the pull request task marker")
+    selected = task_id or event_task_id
+    if not re.fullmatch(r"RAECS-[A-Z0-9]+", selected):
+        raise ScopeCheckError(
+            "task ID is required; set RAECS_TASK_ID locally or add [RAECS-TASK-ID: RAECS-XXX] to the pull request body"
+        )
+    return selected, "RAECS_TASK_ID" if task_id else "GitHub pull_request.body"
+
+
+def load_task_scope(root: Path, base_sha: str, task_id: str) -> list[tuple[str, bool]]:
+    if base_sha == EMPTY_TREE:
+        raise ScopeCheckError("task scope cannot be loaded from an empty-tree base")
+    contract_path = f"TASK_SCOPES/{task_id}.yaml"
+    contract_result = run_git(root, "show", f"{base_sha}:{contract_path}", check=False)
+    if contract_result.returncode:
+        raise ScopeCheckError(
+            f"approved task contract {contract_path} is absent from the immutable task base"
+        )
+    ledger_result = run_git(root, "show", f"{base_sha}:TASK_LEDGER.md", check=False)
+    if ledger_result.returncode:
+        raise ScopeCheckError("TASK_LEDGER.md is absent from the immutable task base")
+
+    try:
+        import yaml
+    except ImportError as exc:
+        raise ScopeCheckError("PyYAML is required: python3 -m pip install pyyaml") from exc
+    try:
+        contract = yaml.safe_load(contract_result.stdout.decode("utf-8"))
+    except Exception as exc:
+        raise ScopeCheckError(f"cannot parse {contract_path} from task base: {exc}") from exc
+    if not isinstance(contract, dict):
+        raise ScopeCheckError(f"{contract_path} must contain a YAML mapping")
+    if contract.get("version") != "1":
+        raise ScopeCheckError(f"{contract_path} has an unsupported version")
+    if contract.get("task_id") != task_id:
+        raise ScopeCheckError(f"{contract_path} task_id does not match the requested task")
+    if contract.get("status") != "approved":
+        raise ScopeCheckError(f"{contract_path} is not explicitly approved")
+    if not isinstance(contract.get("purpose"), str) or not contract["purpose"].strip():
+        raise ScopeCheckError(f"{contract_path} purpose is missing")
+    criteria = contract.get("acceptance_criteria")
+    if not isinstance(criteria, list) or not criteria or not all(
+        isinstance(item, str) and item.strip() for item in criteria
+    ):
+        raise ScopeCheckError(f"{contract_path} acceptance_criteria must be a non-empty string list")
+
+    ledger_text = ledger_result.stdout.decode("utf-8", "replace")
+    ledger_rows = []
+    for line in ledger_text.splitlines():
+        if line.startswith("|"):
+            columns = [column.strip() for column in line.strip().strip("|").split("|")]
+            if columns and columns[0] == task_id:
+                ledger_rows.append(columns)
+    if len(ledger_rows) != 1 or len(ledger_rows[0]) < 5:
+        raise ScopeCheckError(f"{task_id} must have exactly one valid row in TASK_LEDGER.md at task base")
+    if ledger_rows[0][2] != "IN_PROGRESS":
+        raise ScopeCheckError(f"{task_id} must be IN_PROGRESS in TASK_LEDGER.md at task base")
+    return validate_allowed_paths(contract.get("allowed_paths"))
+
+
 def main() -> int:
     try:
         root_result = subprocess.run(
@@ -187,22 +271,32 @@ def main() -> int:
         if root_result.returncode:
             raise ScopeCheckError("not inside a Git work tree")
         root = Path(root_result.stdout.decode().strip())
-        rules = load_rules(root)
+        project_rules = load_rules(root)
         base_sha, base_source = determine_base_sha(root)
         ensure_base_available(root, base_sha)
+        task_id, task_id_source = determine_task_id(root)
+        task_rules = load_task_scope(root, base_sha, task_id)
         changed = sorted(collect_changed_paths(root, base_sha))
 
-        denied = [path for path in changed if not is_path_allowed(path, rules)]
-        print("RAECS INTENT PATH SCOPE")
+        denied_project = [path for path in changed if not is_path_allowed(path, project_rules)]
+        denied_task = [path for path in changed if not is_path_allowed(path, task_rules)]
+        print("RAECS PROJECT + TASK PATH SCOPE")
         print(f"Base source: {base_source}")
+        print(f"Task ID: {task_id} ({task_id_source})")
         print(f"Changed paths: {len(changed)}")
-        if denied:
-            print("BLOCKED — paths outside allowed_paths:")
-            for path in denied:
-                print(f"  ✗ {path}")
+        if denied_project or denied_task:
+            if denied_project:
+                print("BLOCKED — paths outside project allowed_paths:")
+                for path in denied_project:
+                    print(f"  ✗ {path}")
+            if denied_task:
+                print(f"BLOCKED — paths outside {task_id} task allowed_paths:")
+                for path in denied_task:
+                    print(f"  ✗ {path}")
+            denied = sorted(set(denied_project) | set(denied_task))
             print(f"Result: FAIL ({len(denied)} unauthorized path(s))")
             return 1
-        print("Result: PASS — every changed path is within allowed_paths")
+        print("Result: PASS — every changed path is within project and task scope")
         return 0
     except ScopeCheckError as exc:
         print(f"RAECS SCOPE CHECK ERROR — FAIL CLOSED: {exc}", file=sys.stderr)
