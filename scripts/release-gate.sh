@@ -12,7 +12,7 @@ echo "3/16 health"
 bash scripts/health-check.sh
 echo "4/16 intent validation"
 bash scripts/intent-check.sh
-echo "5/16 changed-path scope enforcement"
+echo "5/16 project + immutable task-path scope enforcement"
 python3 scripts/scope_check.py
 echo "6/16 scope enforcement regression tests"
 python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
