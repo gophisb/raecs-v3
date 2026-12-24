@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # RAECS Git integrity gate.
 set -euo pipefail
-ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 findings=0
 fail(){ findings=$((findings+1)); printf '  ✗ GIT [%s] %s\n' "$1" "$2"; }
@@ -18,81 +18,20 @@ else
   printf '  ✓ no tracked Git hooks\n'
 fi
 
-protected='^(CONSTITUTION\.md|CONSTITUTION_SUPPLEMENT\.md|DECISIONS/ADR-001-constitution-foundation\.md|AGENTS\.md|INVARIANTS\.md|RAECS_POLICY\.yaml|scripts/verify-invariants\.sh|scripts/security-scan\.sh|scripts/validate-policy\.sh|scripts/git-integrity\.sh)
+# Protected governance paths require both a deliberate gate invocation and a
+# dedicated constitutional approval record. The repository review remains the
+# authoritative human approval mechanism; this local check is not cryptographic.
+protected='^(CONSTITUTION\.md|CONSTITUTION_SUPPLEMENT\.md|DECISIONS/ADR-001-constitution-foundation\.md|AGENTS\.md|INVARIANTS\.md|RAECS_POLICY\.yaml|scripts/verify-invariants\.sh|scripts/security-scan\.sh|scripts/validate-policy\.sh|scripts/git-integrity\.sh)$'
 mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
 protected_changes=()
-for path in "${changed[@]}"; do
+for path in "\${changed[@]}"; do
   [[ "$path" =~ $protected ]] && protected_changes+=("$path")
 done
-if ((${#protected_changes[@]})); then
-  if [[ "${RAECS_GOVERNANCE_APPROVED:-}" != "1" ]] || ! grep -q '^status: approved
+if (("\${#protected_changes[@]}")); then
+  if [[ "\${RAECS_GOVERNANCE_APPROVED:-}" != "1" ]] || ! grep -q '^status: approved$' EVALS/CONSTITUTION-APPROVAL.md 2>/dev/null; then
+    fail "PROTECTED_CHANGE" "constitutional approval evidence and RAECS_GOVERNANCE_APPROVED=1 are required: \${protected_changes[*]}"
   else
-    printf '  ✓ protected changes explicitly approved\n'
-  fi
-else
-  printf '  ✓ no protected governance changes detected\n'
-fi
-
-if git diff --check; then
-  printf '  ✓ whitespace and conflict-marker check passed\n'
-else
-  fail "DIFF_CHECK" "Git reported whitespace errors"
-fi
-
-if ((findings)); then exit 1; fi
-printf '  ✓ Git integrity passed\n'
-
-mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
-protected_changes=()
-for path in "${changed[@]}"; do
-  [[ "$path" =~ $protected ]] && protected_changes+=("$path")
-done
-if ((${#protected_changes[@]})); then
-  if [[ "${RAECS_GOVERNANCE_APPROVED:-}" != "1" ]] && ! grep -q '^status: approved$' EVALS/GOVERNANCE-APPROVAL.md 2>/dev/null; then
-    fail "PROTECTED_CHANGE" "governance files changed without RAECS_GOVERNANCE_APPROVED=1: ${protected_changes[*]}"
-  else
-    printf '  ✓ protected changes explicitly approved\n'
-  fi
-else
-  printf '  ✓ no protected governance changes detected\n'
-fi
-
-if git diff --check; then
-  printf '  ✓ whitespace and conflict-marker check passed\n'
-else
-  fail "DIFF_CHECK" "Git reported whitespace errors"
-fi
-
-if ((findings)); then exit 1; fi
-printf '  ✓ Git integrity passed\n'
- EVALS/CONSTITUTION-APPROVAL.md 2>/dev/null; then
-    fail "PROTECTED_CHANGE" "governance files changed without explicit constitutional approval evidence and RAECS_GOVERNANCE_APPROVED=1: ${protected_changes[*]}"
-  else
-    printf '  ✓ protected changes explicitly approved\n'
-  fi
-else
-  printf '  ✓ no protected governance changes detected\n'
-fi
-
-if git diff --check; then
-  printf '  ✓ whitespace and conflict-marker check passed\n'
-else
-  fail "DIFF_CHECK" "Git reported whitespace errors"
-fi
-
-if ((findings)); then exit 1; fi
-printf '  ✓ Git integrity passed\n'
-
-mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
-protected_changes=()
-for path in "${changed[@]}"; do
-  [[ "$path" =~ $protected ]] && protected_changes+=("$path")
-done
-if ((${#protected_changes[@]})); then
-  if [[ "${RAECS_GOVERNANCE_APPROVED:-}" != "1" ]] && ! grep -q '^status: approved$' EVALS/GOVERNANCE-APPROVAL.md 2>/dev/null; then
-    fail "PROTECTED_CHANGE" "governance files changed without RAECS_GOVERNANCE_APPROVED=1: ${protected_changes[*]}"
-  else
-    printf '  ✓ protected changes explicitly approved\n'
+    printf '  ✓ protected changes have approval evidence\n'
   fi
 else
   printf '  ✓ no protected governance changes detected\n'
