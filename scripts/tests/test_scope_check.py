@@ -139,5 +139,78 @@ class RafeeqPullRequestRegressionTests(unittest.TestCase):
         )
 
 
+
+class ScopeCheckCliTests(unittest.TestCase):
+    def make_repo(self, root):
+        script_source = Path(__file__).resolve().parents[1] / "scope_check.py"
+        (root / "scripts").mkdir()
+        (root / "src").mkdir()
+        (root / "scripts/scope_check.py").write_text(
+            script_source.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        (root / "RAECS_INTENT.yaml").write_text(
+            'allowed_paths:\\n  - "src/"\\n', encoding="utf-8"
+        )
+        (root / "src/app.py").write_text("baseline\\n", encoding="utf-8")
+        self.git(root, "init", "-q")
+        self.git(root, "config", "user.name", "RAECS Test")
+        self.git(root, "config", "user.email", "raecs-test@example.invalid")
+        self.git(root, "add", ".")
+        self.git(root, "commit", "-qm", "baseline")
+        return self.git(root, "rev-parse", "HEAD").stdout.decode().strip()
+
+    def git(self, root, *args):
+        return subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def run_scope_check(self, root, base):
+        import os
+        import sys
+
+        env = os.environ.copy()
+        env["RAECS_BASE_SHA"] = base
+        env.pop("GITHUB_EVENT_PATH", None)
+        return subprocess.run(
+            [sys.executable, "scripts/scope_check.py"],
+            cwd=root,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+
+    def test_cli_passes_for_allowed_changed_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = self.make_repo(root)
+            (root / "src/app.py").write_text("changed\\n", encoding="utf-8")
+            result = self.run_scope_check(root, base)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("Result: PASS", result.stdout)
+
+    def test_cli_blocks_unlisted_untracked_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = self.make_repo(root)
+            (root / "outside.txt").write_text("not allowed\\n", encoding="utf-8")
+            result = self.run_scope_check(root, base)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("outside.txt", result.stdout)
+            self.assertIn("Result: FAIL", result.stdout)
+
+    def test_cli_fails_closed_for_invalid_base_sha(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_repo(root)
+            result = self.run_scope_check(root, "not-a-commit-sha")
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn("FAIL CLOSED", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
