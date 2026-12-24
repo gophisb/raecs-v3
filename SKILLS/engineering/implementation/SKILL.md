@@ -15,11 +15,12 @@ source: Adapted from Matt Pocock's implement and implement-spec workflows, pinne
 ## Execution
 1. Inspect the working tree and current branch; never overwrite unrelated changes.
 2. Work on a dedicated branch when the task warrants isolation.
-3. Implement one approved vertical slice at a time, using TDD where practical.
-4. Keep changes minimal, reversible, and within approved paths.
-5. Run focused checks frequently; run the full applicable gate set before checkpoint.
-6. Record changed paths, commands, actual results, skipped checks, and remaining risks.
-7. Request human review before protected governance changes, permission expansion, destructive operations, or release.
+3. Before changing responsibilities, interfaces, extension points, dependency direction, or agent/tool capability boundaries, consult the [SOLID design principles](../solid-design/SKILL.md). Apply only principles relevant to the demonstrated design problem; record non-applicable principles rather than forcing abstractions.
+4. Implement one approved vertical slice at a time, using TDD where practical.
+5. Keep changes minimal, reversible, and within approved paths.
+6. Run focused checks frequently; run the full applicable gate set before checkpoint.
+7. Record changed paths, commands, actual results, skipped checks, and remaining risks.
+8. Request human review before protected governance changes, permission expansion, destructive operations, or release.
 
 ## Prohibitions
-No unapproved dependencies, broad redesigns, hidden persistence, secret exposure, or claims of unrun tests. Do not assume subagents, worktrees, or issue-tracker integrations exist; use them only when the environment explicitly provides them.
+No unapproved dependencies, broad redesigns, hidden persistence, secret exposure, or claims of unrun tests. SOLID guidance does not expand the approved task scope or authorize refactoring. Do not assume subagents, worktrees, or issue-tracker integrations exist; use them only when the environment explicitly provides them.
