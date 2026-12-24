@@ -52,7 +52,7 @@ For an application repository, run the applicable gates from the repository root
 - `scripts/` — repeatable enforcement gates.
 - `scripts/security-scan.sh` — scans for hidden files, unapproved executables, hooks, persistence artifacts, and high-risk commands.
 - `RAECS_INTENT.yaml` — records approved purpose, paths, forbidden actions, and human-approval boundaries.
-- `scripts/scope_check.py` — fails closed when changed or untracked files fall outside either the project-level `RAECS_INTENT.yaml` allowlist or the approved per-task contract in `TASK_SCOPES/<TASK-ID>.yaml`. The task contract and `IN_PROGRESS` ledger row are loaded from the immutable task-base commit, never from the working tree. Pull requests must include exactly one `[RAECS-TASK-ID: RAECS-XXX]` marker in the body; local runs set `RAECS_TASK_ID` and `RAECS_BASE_SHA`. Directory entries must end in `/`; wildcard patterns are rejected.
+- `scripts/scope_check.py` — fails closed when changed or untracked files fall outside either the project-level `RAECS_INTENT.yaml` allowlist or the approved per-task contract in `EVALS/TASK_SCOPES/<TASK-ID>.yaml`. The task contract and `IN_PROGRESS` ledger row are loaded from the immutable task-base commit, never from the working tree. Pull requests must include exactly one `[RAECS-TASK-ID: RAECS-XXX]` marker in the body; local runs set `RAECS_TASK_ID` and `RAECS_BASE_SHA`. Directory entries must end in `/`; wildcard patterns are rejected.
 - `RAECS_EXECUTABLES_ALLOWLIST.txt` — explicit allowlist for executable files.
 - `scripts/dependency-audit.sh` — audits supported application dependencies when manifests exist.
 - `scripts/static-analysis.sh` — runs ShellCheck, Bandit, or Semgrep when applicable and available.
