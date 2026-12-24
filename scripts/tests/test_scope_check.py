@@ -92,5 +92,52 @@ class ChangedPathCollectionTests(unittest.TestCase):
             )
 
 
+
+class RafeeqPullRequestRegressionTests(unittest.TestCase):
+    def test_pr29_project_allowlist_rejects_only_paths_outside_manifest(self):
+        # Snapshot of Ar-Rafeeq 4's project-level RAECS_INTENT.yaml at review time.
+        # This test deliberately checks the project allowlist, not the narrower
+        # per-task file contract recorded in TASK_LEDGER.md.
+        app_rules = validate_allowed_paths([
+            "app.js", "prayer.js", "prayer-engine.js", "router.js",
+            "pages/", "js/", "assets/", "styles.css", "variables.css",
+            "manifest.json", "sw.js", "native-bridge.js",
+            "capacitor.config.json", "android/", "README.md",
+            "ARCHITECTURE.md", "REQUIREMENTS.md", "CHANGELOG.md",
+            "RUNBOOK.md", "RAFEEQ_CONSTITUTION.md", "RAECS_POLICY.yaml",
+            "RAECS_INTENT.yaml", "PROJECT_STATE.md", "TASK_LEDGER.md",
+            "EVALS/", "DECISIONS/", "OPLOG/", "scripts/",
+            "RAECS_EXECUTABLES_ALLOWLIST.txt", "RAECS_ROLES.yaml",
+        ])
+        pr29_paths = [
+            ".github/workflows/android-apk-build.yml",
+            "CHANGELOG.md", "OPLOG/2026-12-23-ui.log",
+            "PROJECT_STATE.md", "TASK_LEDGER.md", "index.html",
+            "package-lock.json", "package.json", "pages/home.html",
+            "scripts/android/RafeeqAdhanBootReceiver.java",
+            "scripts/android/RafeeqAdhanPlugin.java",
+            "scripts/android/RafeeqAdhanReceiver.java",
+            "scripts/android/RafeeqAdhanService.java",
+            "scripts/android/RafeeqAdhanStopReceiver.java",
+            "scripts/install-android-adhan.mjs",
+            "scripts/prepare-android-web.mjs", "styles.css", "sw.js",
+        ]
+        denied = {path for path in pr29_paths if not is_path_allowed(path, app_rules)}
+        self.assertEqual(
+            denied,
+            {
+                ".github/workflows/android-apk-build.yml",
+                "index.html",
+                "package-lock.json",
+                "package.json",
+            },
+        )
+        # Broad scripts/ is explicitly allowed by the project manifest, so
+        # the project-level checker must not falsely claim these are denied.
+        self.assertTrue(
+            is_path_allowed("scripts/android/RafeeqAdhanService.java", app_rules)
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
