@@ -12,7 +12,7 @@ RAECS is an engineering-governance baseline for AI agents. Its purpose is not to
 
 The RAECS constitution and policy govern all skills. Skills provide repeatable engineering procedures; they do not grant permissions or override human approval requirements.
 
-- [Engineering skills index (22 skills)](SKILLS/engineering/README.md)
+- [Engineering skills index (26 skills)](SKILLS/engineering/README.md)
 - [Upstream inventory and integration decisions](SKILLS/SOURCE-AUDIT.md)
 - [Original constitution skill](SKILLS/constitution/SKILL.md)
 - [Third-party notices and attribution](SKILLS/THIRD-PARTY-NOTICES.md)
@@ -52,7 +52,7 @@ For an application repository, run the applicable gates from the repository root
 - `scripts/` — repeatable enforcement gates.
 - `scripts/security-scan.sh` — scans for hidden files, unapproved executables, hooks, persistence artifacts, and high-risk commands.
 - `RAECS_INTENT.yaml` — records approved purpose, paths, forbidden actions, and human-approval boundaries.
-- `scripts/scope-check.py` — fails closed when changed or untracked files fall outside the project-level intent allowlist; directory entries must end in `/` and wildcard patterns are rejected. It does not replace narrower per-task acceptance contracts in `TASK_LEDGER.md`.
+- `scripts/scope_check.py` — fails closed when changed or untracked files fall outside the project-level intent allowlist; directory entries must end in `/` and wildcard patterns are rejected. It does not replace narrower per-task acceptance contracts in `TASK_LEDGER.md`.
 - `RAECS_EXECUTABLES_ALLOWLIST.txt` — explicit allowlist for executable files.
 - `scripts/dependency-audit.sh` — audits supported application dependencies when manifests exist.
 - `scripts/static-analysis.sh` — runs ShellCheck, Bandit, or Semgrep when applicable and available.

@@ -3,7 +3,7 @@
 This directory contains RAECS-adapted engineering procedures. The root constitution, policy, invariants, and enforcement gates always take precedence. Skills do not grant permissions.
 
 ## Skill count
-25 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/` (26 skill files total).
+26 engineering skills are included in this integration, plus the original RAECS constitution skill under `SKILLS/constitution/` (27 skill files total).
 
 ## Index
 - [Skill routing](skill-routing/SKILL.md) — choose the smallest relevant skill sequence.
@@ -31,6 +31,7 @@ This directory contains RAECS-adapted engineering procedures. The root constitut
 - [Stakeholder questionnaire](stakeholder-questionnaire/SKILL.md) — capture asynchronous stakeholder knowledge.
 - [Frontend design](frontend-design/SKILL.md) — create distinctive, subject-grounded, accessible interfaces under explicit approval and verification controls.
 - [Browser UI E2E testing](browser-ui-e2e-testing/SKILL.md) — prove browser behavior, visual states, recordings, interaction performance, and execution evidence.
+- [Governed quality loops](governed-quality-loops/SKILL.md) — evaluate Pyqual-like quality orchestrators under read-only, sandboxed, task-bounded controls; no default auto-fix authority.
 
 ## Governance and enforcement
 - [Original constitution skill](../constitution/SKILL.md)
