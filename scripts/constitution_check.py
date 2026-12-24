@@ -53,6 +53,8 @@ def validate(root: Path) -> list[str]:
 
     adr_status = _status(adr, "Status")
     ratification_path = root / "EVALS/CONSTITUTION-RATIFICATION.md"
+    if not ratification_path.is_file():
+        errors.append("EVALS/CONSTITUTION-RATIFICATION.md is required")
     if status == "PROPOSED — NOT RATIFIED":
         if "PENDING" not in adr or "NOT EFFECTIVE" not in adr:
             errors.append("proposed constitution requires pending ADR approval and NOT EFFECTIVE state")
