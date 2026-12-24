@@ -91,7 +91,7 @@ class ConstitutionGuardTests(unittest.TestCase):
 
     def test_approved_ratification_cannot_coexist_with_proposed_status(self):
         path = self.root / "EVALS/CONSTITUTION-RATIFICATION.md"
-        path.write_text("status: approved\\n", encoding="utf-8")
+        path.write_text("status: approved\n", encoding="utf-8")
         self.assertTrue(any("says approved while constitution remains proposed" in e for e in self.errors()))
 
     def test_ratified_status_without_ratification_record_is_rejected(self):
