@@ -212,7 +212,7 @@ def determine_task_id(root: Path) -> tuple[str, str]:
 def load_task_scope(root: Path, base_sha: str, task_id: str) -> list[tuple[str, bool]]:
     if base_sha == EMPTY_TREE:
         raise ScopeCheckError("task scope cannot be loaded from an empty-tree base")
-    contract_path = f"TASK_SCOPES/{task_id}.yaml"
+    contract_path = f"EVALS/TASK_SCOPES/{task_id}.yaml"
     contract_result = run_git(root, "show", f"{base_sha}:{contract_path}", check=False)
     if contract_result.returncode:
         raise ScopeCheckError(
