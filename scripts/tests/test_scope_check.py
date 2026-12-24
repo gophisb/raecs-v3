@@ -220,6 +220,28 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
             with self.assertRaisesRegex(ScopeCheckError, "must be IN_PROGRESS"):
                 load_task_scope(root, current, "RAECS-TEST")
 
+    def test_push_commit_message_can_supply_task_marker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            event = Path(temp) / "event.json"
+            event.write_text(
+                '{"head_commit":{"message":"[RAECS-TASK-ID: RAECS-TEST] Enforce scope"}}',
+                encoding="utf-8",
+            )
+            old_event = os.environ.get("GITHUB_EVENT_PATH")
+            old_task = os.environ.pop("RAECS_TASK_ID", None)
+            os.environ["GITHUB_EVENT_PATH"] = str(event)
+            try:
+                task_id, source = determine_task_id(Path(temp))
+                self.assertEqual(task_id, "RAECS-TEST")
+                self.assertEqual(source, "GitHub push.head_commit.message")
+            finally:
+                if old_event is None:
+                    os.environ.pop("GITHUB_EVENT_PATH", None)
+                else:
+                    os.environ["GITHUB_EVENT_PATH"] = old_event
+                if old_task is not None:
+                    os.environ["RAECS_TASK_ID"] = old_task
+
     def test_pr_body_requires_exactly_one_task_marker(self):
         with tempfile.TemporaryDirectory() as temp:
             event = Path(temp) / "event.json"
