@@ -19,6 +19,23 @@ The RAECS constitution and policy govern all skills. Skills provide repeatable e
 
 ## Quick start
 
+### Adopt RAECS in an existing repository
+
+One command copies the governance baseline, generates `RAECS_INTENT.yaml`,
+wires the executable allowlist, and smoke-tests the core gates:
+
+```bash
+git clone https://github.com/gophisb/raecs-v3.git /tmp/raecs
+cd /path/to/your/repo
+bash /tmp/raecs/scripts/init.sh --project "My Project" --purpose "what this repo is for" .
+```
+
+Then review `RAECS_INTENT.yaml`, commit the baseline, and run
+`bash scripts/release-gate.sh`. `scripts/init.sh` refuses to overwrite an
+already-governed repository without `--force`.
+
+### Gate catalog
+
 Run only scripts present in this repository and applicable to the project. Examples of current files include:
 
 ```bash

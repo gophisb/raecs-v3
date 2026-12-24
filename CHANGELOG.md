@@ -3,6 +3,11 @@
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
 ## 3.1.0-dev — 2026-12-24
+- Added `scripts/init.sh`: one-command adoption that copies the governance
+  baseline into an existing Git repository, generates a project intent
+  manifest, resets the approval record to pending, wires the allowlist,
+  and smoke-tests policy/intent/health/security gates. Covered by
+  `scripts/tests/test_init.py`.
 - Added the MIT LICENSE and declared it in README and RAECS_INTENT.yaml.
 - Added a full gate test suite (`scripts/tests/test_gates_positive.py`,
   `scripts/tests/test_gates_negative.py`, `scripts/tests/_fixtures.py`):

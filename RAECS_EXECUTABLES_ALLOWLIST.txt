@@ -1,6 +1,6 @@
 scripts/aar.sh
-scripts/artifact-sign.sh
 scripts/artifact-integrity.sh
+scripts/artifact-sign.sh
 scripts/checkpoint.sh
 scripts/consensus-gate.sh
 scripts/dependency-audit.sh
@@ -8,14 +8,18 @@ scripts/evidence-chain.sh
 scripts/evidence-export.sh
 scripts/git-integrity.sh
 scripts/health-check.sh
+scripts/init.sh
 scripts/intent-check.sh
+scripts/objective-evidence.sh
 scripts/permissions-check.sh
 scripts/release-gate.sh
+scripts/requirements-check.sh
 scripts/sandbox-exec.sh
 scripts/sandbox-preflight.sh
-scripts/security-scan.sh
 scripts/secrets-audit.sh
+scripts/security-scan.sh
 scripts/static-analysis.sh
 scripts/status-report.sh
 scripts/validate-policy.sh
 scripts/verify-invariants.sh
+scripts/verify-objective-evidence.sh
