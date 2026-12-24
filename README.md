@@ -6,7 +6,7 @@ RAECS is an engineering-governance baseline for AI agents. Its purpose is not to
 
 ## Core chain
 
-**Policy → Agent Rules → Invariants → Skill Routing → Engineering Skills & Execution → Verification → Logging → Decision Review → Checkpoint/Release**
+**Human Authority → Constitution (after ratification) → Supplement + Invariants → Machine Policy → Agent Rules → Roles + Skills → Enforcement → Verification → Audit → Release**
 
 ## Skills
 
@@ -38,6 +38,8 @@ For an application repository, run the applicable gates from the repository root
 
 ## Repository map
 
+- `CONSTITUTION.md` — proposed highest internal governance instrument; not effective until ratified.
+- `CONSTITUTION_SUPPLEMENT.md` — proposed subordinate operational controls.
 - `AGENTS.md` — agent operating rules.
 - `INVARIANTS.md` — non-negotiable system properties.
 - `RAECS_POLICY.yaml` — machine-readable policy.
@@ -55,6 +57,7 @@ For an application repository, run the applicable gates from the repository root
 - `scripts/dependency-audit.sh` — audits supported application dependencies when manifests exist.
 - `scripts/static-analysis.sh` — runs ShellCheck, Bandit, or Semgrep when applicable and available.
 - `scripts/git-integrity.sh` — checks hooks, protected governance changes, and diff integrity.
+- `scripts/constitution_check.py` — checks constitutional status, hierarchy, ratification evidence, and policy protection.
 - `scripts/sandbox-exec.sh` — fail-closed Linux namespace wrapper with network disabled by default.
 - `scripts/artifact-sign.sh` — creates SHA-256 manifests and optionally GPG-signs artifacts.
 - `RAECS_ROLES.yaml` and `scripts/permissions-check.sh` — centralized roles and separation-of-duties rules.
