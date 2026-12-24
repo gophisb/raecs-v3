@@ -1,4 +1,4 @@
-"""Regression tests for scripts/scope-check.py."""
+"""Regression tests for scripts/scope_check.py."""
 import subprocess
 import tempfile
 import unittest
