@@ -159,20 +159,22 @@ def collect_changed_paths(root: Path, base_sha: str) -> set[str]:
     return paths
 
 
-def load_rules(root: Path) -> list[tuple[str, bool]]:
+def load_rules(root: Path, base_sha: str) -> list[tuple[str, bool]]:
+    if base_sha == EMPTY_TREE:
+        raise ScopeCheckError("project intent scope cannot be loaded from an empty-tree base")
+    manifest = run_git(root, "show", f"{base_sha}:RAECS_INTENT.yaml", check=False)
+    if manifest.returncode:
+        raise ScopeCheckError("RAECS_INTENT.yaml is absent from the immutable task base")
     try:
         import yaml
     except ImportError as exc:
         raise ScopeCheckError("PyYAML is required: python3 -m pip install pyyaml") from exc
-    manifest = root / "RAECS_INTENT.yaml"
-    if not manifest.is_file():
-        raise ScopeCheckError("RAECS_INTENT.yaml is missing; scope cannot be established")
     try:
-        data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+        data = yaml.safe_load(manifest.stdout.decode("utf-8"))
     except Exception as exc:
-        raise ScopeCheckError(f"cannot parse RAECS_INTENT.yaml: {exc}") from exc
+        raise ScopeCheckError(f"cannot parse RAECS_INTENT.yaml from task base: {exc}") from exc
     if not isinstance(data, dict):
-        raise ScopeCheckError("RAECS_INTENT.yaml must contain a YAML mapping")
+        raise ScopeCheckError("RAECS_INTENT.yaml in task base must contain a YAML mapping")
     return validate_allowed_paths(data.get("allowed_paths"))
 
 
@@ -271,9 +273,9 @@ def main() -> int:
         if root_result.returncode:
             raise ScopeCheckError("not inside a Git work tree")
         root = Path(root_result.stdout.decode().strip())
-        project_rules = load_rules(root)
         base_sha, base_source = determine_base_sha(root)
         ensure_base_available(root, base_sha)
+        project_rules = load_rules(root, base_sha)
         task_id, task_id_source = determine_task_id(root)
         task_rules = load_task_scope(root, base_sha, task_id)
         changed = sorted(collect_changed_paths(root, base_sha))
