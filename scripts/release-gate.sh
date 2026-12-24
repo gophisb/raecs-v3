@@ -32,7 +32,9 @@ echo "13/14 status report"
 bash scripts/status-report.sh
 echo "14/15 constitutional negative tests"
 python3 -m unittest discover -s tests -p "test_*.py" -v
-echo "15/15 governance consistency"
+echo "15/16 Git integrity and protected governance approval"
+bash scripts/git-integrity.sh
+echo "16/16 governance consistency"
 python3 - <<'PY'
 from pathlib import Path
 required = ["AGENTS.md","INVARIANTS.md","RAECS_POLICY.yaml","RAECS_INTENT.yaml","RAECS_ROLES.yaml","RAECS_EXECUTABLES_ALLOWLIST.txt","PROJECT_STATE.md","TASK_LEDGER.md","ARCHITECTURE.md","RUNBOOK.md","CHANGELOG.md"]
