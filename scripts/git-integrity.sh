@@ -18,7 +18,71 @@ else
   printf '  ✓ no tracked Git hooks\n'
 fi
 
-protected='^(AGENTS\.md|INVARIANTS\.md|RAECS_POLICY\.yaml|scripts/verify-invariants\.sh|scripts/security-scan\.sh|EVALS/GOVERNANCE-APPROVAL\.md)$'
+protected='^(CONSTITUTION\.md|CONSTITUTION_SUPPLEMENT\.md|DECISIONS/ADR-001-constitution-foundation\.md|AGENTS\.md|INVARIANTS\.md|RAECS_POLICY\.yaml|scripts/verify-invariants\.sh|scripts/security-scan\.sh|scripts/validate-policy\.sh|scripts/git-integrity\.sh)
+mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
+protected_changes=()
+for path in "${changed[@]}"; do
+  [[ "$path" =~ $protected ]] && protected_changes+=("$path")
+done
+if ((${#protected_changes[@]})); then
+  if [[ "${RAECS_GOVERNANCE_APPROVED:-}" != "1" ]] || ! grep -q '^status: approved
+  else
+    printf '  ✓ protected changes explicitly approved\n'
+  fi
+else
+  printf '  ✓ no protected governance changes detected\n'
+fi
+
+if git diff --check; then
+  printf '  ✓ whitespace and conflict-marker check passed\n'
+else
+  fail "DIFF_CHECK" "Git reported whitespace errors"
+fi
+
+if ((findings)); then exit 1; fi
+printf '  ✓ Git integrity passed\n'
+
+mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
+protected_changes=()
+for path in "${changed[@]}"; do
+  [[ "$path" =~ $protected ]] && protected_changes+=("$path")
+done
+if ((${#protected_changes[@]})); then
+  if [[ "${RAECS_GOVERNANCE_APPROVED:-}" != "1" ]] && ! grep -q '^status: approved$' EVALS/GOVERNANCE-APPROVAL.md 2>/dev/null; then
+    fail "PROTECTED_CHANGE" "governance files changed without RAECS_GOVERNANCE_APPROVED=1: ${protected_changes[*]}"
+  else
+    printf '  ✓ protected changes explicitly approved\n'
+  fi
+else
+  printf '  ✓ no protected governance changes detected\n'
+fi
+
+if git diff --check; then
+  printf '  ✓ whitespace and conflict-marker check passed\n'
+else
+  fail "DIFF_CHECK" "Git reported whitespace errors"
+fi
+
+if ((findings)); then exit 1; fi
+printf '  ✓ Git integrity passed\n'
+ EVALS/CONSTITUTION-APPROVAL.md 2>/dev/null; then
+    fail "PROTECTED_CHANGE" "governance files changed without explicit constitutional approval evidence and RAECS_GOVERNANCE_APPROVED=1: ${protected_changes[*]}"
+  else
+    printf '  ✓ protected changes explicitly approved\n'
+  fi
+else
+  printf '  ✓ no protected governance changes detected\n'
+fi
+
+if git diff --check; then
+  printf '  ✓ whitespace and conflict-marker check passed\n'
+else
+  fail "DIFF_CHECK" "Git reported whitespace errors"
+fi
+
+if ((findings)); then exit 1; fi
+printf '  ✓ Git integrity passed\n'
+
 mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
 protected_changes=()
 for path in "${changed[@]}"; do
