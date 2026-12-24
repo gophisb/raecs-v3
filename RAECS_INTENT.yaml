@@ -6,6 +6,7 @@ allowed_paths:
   - "CHANGELOG.md"
   - "LICENSE"
   - ".gitignore"
+  - ".github/workflows/"
   - "EVALS/"
   - "DECISIONS/"
   - "OPLOG/"

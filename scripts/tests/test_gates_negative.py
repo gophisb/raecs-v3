@@ -177,7 +177,10 @@ class NegativeGateTests(unittest.TestCase):
             encoding="utf-8",
         )
         run_git(repo, "add", "-A")
-        run_git(repo, "commit", "-qm", "withdraw governance approval")
+        # Nested runs may copy a fixture whose approval is already pending;
+        # only commit when the withdrawal actually changed something.
+        if run_git(repo, "diff", "--cached", "--quiet", check=False).returncode != 0:
+            run_git(repo, "commit", "-qm", "withdraw governance approval")
         with (repo / "AGENTS.md").open("a", encoding="utf-8") as handle:
             handle.write("\nUnauthorized edit attempt.\n")
         result = run_gate(repo, "git-integrity.sh")
@@ -242,6 +245,56 @@ class NegativeGateTests(unittest.TestCase):
         self.assertIn("5/18 changed-path scope enforcement", output)
         self.assertIn("unauthorized-change.txt", output)
         self.assertIn("Result: FAIL", output)
+
+    def test_release_gate_blocks_on_tampered_evidence_chain(self) -> None:
+        """Step15 must fail the whole gate when the evidence chain is broken."""
+        if nested_gate_active():
+            self.skipTest("already running inside a release gate")
+        repo = self.fixture()
+        recorded = run_gate(repo, "evidence-chain.sh", "record")
+        self.assertEqual(recorded.returncode, 0, combined(recorded))
+        chain = repo / "EVALS" / "EVIDENCE_CHAIN.sha256"
+        lines = chain.read_text(encoding="utf-8").splitlines()
+        entry, snap = lines[0].split()
+        flipped = ("0" if entry[0] != "0" else "1") + entry[1:]
+        lines[0] = f"{flipped} {snap}"
+        chain.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        result = run_gate(
+            repo,
+            "release-gate.sh",
+            extra_env={"RAECS_NESTED_GATE": "1"},
+            timeout=900,
+        )
+        output = combined(result)
+        self.assertNotEqual(result.returncode, 0, output)
+        self.assertNotIn("RELEASE GATE: PASS", output)
+        self.assertIn("15/18 evidence chain", output)
+        self.assertIn("tamper", output)
+
+    def test_release_gate_blocks_on_withdrawn_approval(self) -> None:
+        """Step16 consensus must fail when a protected file changes without approval."""
+        if nested_gate_active():
+            self.skipTest("already running inside a release gate")
+        repo = self.fixture()
+        approval = repo / "EVALS" / "GOVERNANCE-APPROVAL.md"
+        approval.write_text(
+            approval.read_text(encoding="utf-8").replace(
+                "status: approved", "status: pending"
+            ),
+            encoding="utf-8",
+        )
+        result = run_gate(
+            repo,
+            "release-gate.sh",
+            extra_env={"RAECS_NESTED_GATE": "1"},
+            timeout=900,
+        )
+        output = combined(result)
+        self.assertNotEqual(result.returncode, 0, output)
+        self.assertNotIn("RELEASE GATE: PASS", output)
+        self.assertIn("16/18 triple consensus", output)
+        self.assertIn("consensus failed", output)
+        self.assertIn("PROTECTED_CHANGE", output)
 
 
 if __name__ == "__main__":

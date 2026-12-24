@@ -8,6 +8,12 @@ fail(){ findings=$((findings+1)); printf '  ✗ STATIC [%s] %s\n' "$1" "$2"; }
 
 mapfile -t shell_files < <(git ls-files '*.sh' '*.bash')
 if ((${#shell_files[@]})); then
+  # Syntax check first: catches broken scripts even when shellcheck is absent.
+  for shell_file in "${shell_files[@]}"; do
+    if ! bash -n "$shell_file"; then
+      fail "SYNTAX" "bash syntax error in $shell_file"
+    fi
+  done
   if command -v shellcheck >/dev/null 2>&1; then
     shellcheck "${shell_files[@]}" || fail "SHELLCHECK" "shellcheck reported issues"
   else

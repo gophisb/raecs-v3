@@ -3,6 +3,18 @@
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
 ## 3.1.0-dev — 2026-12-24
+- Upgraded `.github/workflows/raecs.yml`: full-history checkout so
+  `scope_check` resolves bases without guessing, concurrency cancellation
+  per ref, and a `Collect evidence` + `Upload evidence artifact` pair that
+  runs `if: always()` — failed gates keep their evidence too.
+- Added an unconditional `bash -n` syntax pass for every tracked shell
+  script to `static-analysis.sh` (works even where shellcheck is absent).
+- Documented branch-protection setup (UI + `gh` CLI) in `RUNBOOK.md`.
+- Added deliberate end-to-end gate-breaking tests: a tampered evidence
+  chain must fail the gate at step 15, and a withdrawn governance approval
+  must fail it at step 16 through the consensus control. Added structural
+  tests for the workflow itself (`test_workflow.py`). Suite: 74.
+- Declared `.github/workflows/` in `RAECS_INTENT.yaml`.
 - Restored `scripts/evidence-chain.sh` and `scripts/consensus-gate.sh`,
   which had been removed as obsolete while `RAECS_POLICY.yaml` still listed
   "triple consensus" and "evidence chain" as required before release.

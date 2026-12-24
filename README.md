@@ -34,6 +34,11 @@ Then review `RAECS_INTENT.yaml`, commit the baseline, and run
 `bash scripts/release-gate.sh`. `scripts/init.sh` refuses to overwrite an
 already-governed repository without `--force`.
 
+On GitHub, the same gate runs on every push and pull request and uploads a
+`raecs-evidence-*` artifact (status report, objective evidence, verification
+log, evidence chain) — including when the gate fails. See
+[RUNBOOK.md](RUNBOOK.md) for the recommended branch-protection rule.
+
 ### Gate catalog
 
 Run only scripts present in this repository and applicable to the project. Examples of current files include:
