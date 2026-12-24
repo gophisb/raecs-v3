@@ -140,7 +140,7 @@ class ImmutableProjectIntentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "RAECS_INTENT.yaml").write_text(
-                'allowed_paths:\\n  - "src/"\\n', encoding="utf-8"
+                'allowed_paths:\n  - "src/"\n', encoding="utf-8"
             )
             subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
             subprocess.run(["git", "-C", str(root), "config", "user.name", "RAECS Test"], check=True)
@@ -152,7 +152,7 @@ class ImmutableProjectIntentTests(unittest.TestCase):
                 check=True, stdout=subprocess.PIPE, text=True
             ).stdout.strip()
             (root / "RAECS_INTENT.yaml").write_text(
-                'allowed_paths:\\n  - "/"\\n', encoding="utf-8"
+                'allowed_paths:\n  - "/"\n', encoding="utf-8"
             )
             rules = load_rules(root, base)
             self.assertTrue(is_path_allowed("src/app.py", rules))
@@ -224,7 +224,7 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             event = Path(temp) / "event.json"
             event.write_text(
-                '{"pull_request":{"body":"review\\n[RAECS-TASK-ID: RAECS-TEST]\\n"}}',
+                '{"pull_request":{"body":"review\n[RAECS-TASK-ID: RAECS-TEST]\n"}}',
                 encoding="utf-8",
             )
             old_event = os.environ.get("GITHUB_EVENT_PATH")
