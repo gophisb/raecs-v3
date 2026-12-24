@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 import sys
+import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -69,17 +70,17 @@ class ChangedPathCollectionTests(unittest.TestCase):
 
             (root / "scripts").mkdir()
             (root / "docs").mkdir()
-            (root / "scripts/keep.py").write_text("before\\n", encoding="utf-8")
-            (root / "docs/old.md").write_text("move me\\n", encoding="utf-8")
-            (root / "docs/remove.md").write_text("delete me\\n", encoding="utf-8")
+            (root / "scripts/keep.py").write_text("before\n", encoding="utf-8")
+            (root / "docs/old.md").write_text("move me\n", encoding="utf-8")
+            (root / "docs/remove.md").write_text("delete me\n", encoding="utf-8")
             self.git(root, "add", ".")
             self.git(root, "commit", "-qm", "baseline")
             base = self.git(root, "rev-parse", "HEAD").stdout.decode().strip()
 
-            (root / "scripts/keep.py").write_text("after\\n", encoding="utf-8")
+            (root / "scripts/keep.py").write_text("after\n", encoding="utf-8")
             (root / "docs/remove.md").unlink()
             self.git(root, "mv", "docs/old.md", "src-new.md")
-            (root / "new-untracked.txt").write_text("untracked\\n", encoding="utf-8")
+            (root / "new-untracked.txt").write_text("untracked\n", encoding="utf-8")
 
             changed = collect_changed_paths(root, base)
             self.assertEqual(
@@ -147,14 +148,14 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
     def make_base(self, root):
         (root / "TASK_SCOPES").mkdir()
         (root / "TASK_SCOPES/RAECS-TEST.yaml").write_text(
-            'version: "1"\\ntask_id: "RAECS-TEST"\\nstatus: "approved"\\n'
-            'purpose: "test"\\nallowed_paths:\\n  - "src/"\\n'
-            'acceptance_criteria:\\n  - "test"\\n',
+            'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "approved"\n'
+            'purpose: "test"\nallowed_paths:\n  - "src/"\n'
+            'acceptance_criteria:\n  - "test"\n',
             encoding="utf-8",
         )
         (root / "TASK_LEDGER.md").write_text(
-            '| Task ID | Description | Status | Owner | Evidence |\\n'
-            '| RAECS-TEST | test | IN_PROGRESS | test | test |\\n',
+            '| Task ID | Description | Status | Owner | Evidence |\n'
+            '| RAECS-TEST | test | IN_PROGRESS | test | test |\n',
             encoding="utf-8",
         )
         subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
@@ -172,7 +173,7 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
             root = Path(temp)
             base = self.make_base(root)
             (root / "TASK_SCOPES/RAECS-TEST.yaml").write_text(
-                'version: "1"\\ntask_id: "RAECS-TEST"\\nstatus: "revoked"\\n',
+                'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "revoked"\n',
                 encoding="utf-8",
             )
             rules = load_task_scope(root, base, "RAECS-TEST")
@@ -194,8 +195,8 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
                 ["git", "-C", str(root), "checkout", "-qb", "closed-task"], check=True
             )
             (root / "TASK_LEDGER.md").write_text(
-                '| Task ID | Description | Status | Owner | Evidence |\\n'
-                '| RAECS-TEST | test | DONE | test | test |\\n',
+                '| Task ID | Description | Status | Owner | Evidence |\n'
+                '| RAECS-TEST | test | DONE | test | test |\n',
                 encoding="utf-8",
             )
             subprocess.run(["git", "-C", str(root), "add", "TASK_LEDGER.md"], check=True)
@@ -219,7 +220,7 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
             root = Path(temp)
             event = root / "event.json"
             event.write_text(
-                '{"pull_request":{"body":"review\\n[RAECS-TASK-ID: RAECS-TEST]\\n"}}',
+                '{"pull_request":{"body":"review\n[RAECS-TASK-ID: RAECS-TEST]\n"}}',
                 encoding="utf-8",
             )
             old_event = os.environ.get("GITHUB_EVENT_PATH")
@@ -251,6 +252,17 @@ class ScopeCheckCliTests(unittest.TestCase):
         )
         (root / "RAECS_INTENT.yaml").write_text(
             'allowed_paths:\n  - "src/"\n', encoding="utf-8"
+        )
+        (root / "TASK_SCOPES/RAECS-TEST.yaml").write_text(
+            'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "approved"\n'
+            'purpose: "CLI regression"\nallowed_paths:\n  - "src/"\n'
+            'acceptance_criteria:\n  - "CLI test passes"\n',
+            encoding="utf-8",
+        )
+        (root / "TASK_LEDGER.md").write_text(
+            '| Task ID | Description | Status | Owner | Evidence |\n'
+            '| RAECS-TEST | CLI regression | IN_PROGRESS | test | fixture |\n',
+            encoding="utf-8",
         )
         (root / "src/app.py").write_text("baseline\n", encoding="utf-8")
         self.git(root, "init", "-q")
