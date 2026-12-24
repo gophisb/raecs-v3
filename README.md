@@ -26,7 +26,7 @@ bash scripts/validate-policy.sh
 bash scripts/health-check.sh
 bash scripts/security-scan.sh --report
 bash scripts/intent-check.sh
-python3 scripts/scope-check.py
+python3 scripts/scope_check.py
 bash scripts/permissions-check.sh
 bash scripts/status-report.sh
 bash scripts/dependency-audit.sh
