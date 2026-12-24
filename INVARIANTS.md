@@ -1,4 +1,4 @@
-# RAECS v3.0 Invariants
+# RAECS v3.1.0 Invariants
 
 These are system properties, not suggestions. A failed mandatory invariant blocks checkpoint/commit.
 
@@ -25,4 +25,4 @@ These are system properties, not suggestions. A failed mandatory invariant block
 7. For material failures, create `DECISIONS/AAR-*.md`.
 
 ## Scope note
-RAECS v3.0 governance checks are intentionally conservative. A skipped check means the repository does not contain the artifact needed for that check; it is not equivalent to a passed check. Release validation additionally requires all governance files.
+RAECS v3.1.0 governance checks are intentionally conservative. A skipped check means the repository does not contain the artifact needed for that check; it is not equivalent to a passed check. Release validation additionally requires all governance files.

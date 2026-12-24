@@ -1,7 +1,7 @@
 # Release Verification Record
 
-- Release: RAECS v3.1.0-dev (development checkpoint)
-- Baseline: v3.0.0 governance plus stages 1–3 practical hardening
+- Release: RAECS v3.1.0
+- Baseline: v3.1.0 governance (v3.0.0 baseline plus stages 1–5)
 - Verification date: 2026-12-24
 - Verification host: Linux, Python 3.13, Git 2.47, ShellCheck 0.10.0
 - Scope: the governance package itself (no application source in this baseline)
@@ -10,7 +10,7 @@
 
 | Check | Result | Notes |
 |---|---|---|
-| `bash scripts/validate-policy.sh` | PASS | version 3.0.0, status final, DEFCON 1–5 |
+| `bash scripts/validate-policy.sh` | PASS | version 3.1.0, status final, DEFCON 1–5 |
 | `bash scripts/health-check.sh` | PASS | all required files, executables, directories |
 | `bash scripts/intent-check.sh` | PASS | manifest structure valid |
 | `bash scripts/permissions-check.sh` | PASS | roles and separation-of-duties valid |

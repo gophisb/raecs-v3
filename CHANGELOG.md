@@ -2,7 +2,13 @@
 
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
-## 3.1.0-dev — 2026-12-24
+## 3.1.0 — 2026-12-24
+- **Release v3.1.0**: version markers aligned across policy, validators,
+  gate banners, and documentation per `DECISIONS/ADR-20261224-001`;
+  annotated tag `v3.1.0`. Added `Makefile` developer commands
+  (`make test|gate|lint|scan|evidence|status|export|init`) and wired the
+  Makefile into `scripts/init.sh` adoption. Updated `PROJECT_STATE.md`
+  and `TASK_LEDGER.md` to reflect delivered stages 1–5.
 - Upgraded `.github/workflows/raecs.yml`: full-history checkout so
   `scope_check` resolves bases without guessing, concurrency cancellation
   per ref, and a `Collect evidence` + `Upload evidence artifact` pair that

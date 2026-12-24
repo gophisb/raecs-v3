@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAECS adoption initializer: govern an existing Git repository with RAECS v3.0.
+# RAECS adoption initializer: govern an existing Git repository with RAECS v3.1.0.
 # Copies the governance baseline, generates a project intent manifest, wires the
 # executable allowlist, and smoke-tests the core gates in the target repository.
 set -euo pipefail
@@ -10,7 +10,7 @@ usage() {
   cat >&2 <<'EOF'
 Usage: scripts/init.sh [options] TARGET_DIR
 
-Adopt the RAECS v3.0 governance baseline in an existing Git repository.
+Adopt the RAECS v3.1.0 governance baseline in an existing Git repository.
 
 Options:
   --project NAME    Project name for the intent manifest (default: TARGET basename)
@@ -50,7 +50,7 @@ TARGET="$(cd -- "$TARGET" && pwd)"
   exit 1
 }
 [[ -n "$PROJECT" ]] || PROJECT="$(basename -- "$TARGET")"
-[[ -n "$PURPOSE" ]] || PURPOSE="Govern engineering work in ${PROJECT} under RAECS v3.0"
+[[ -n "$PURPOSE" ]] || PURPOSE="Govern engineering work in ${PROJECT} under RAECS v3.1.0"
 
 if [[ -f "$TARGET/RAECS_POLICY.yaml" && "$FORCE" -ne 1 ]]; then
   echo "Target is already governed by RAECS (RAECS_POLICY.yaml exists)." >&2
@@ -64,7 +64,7 @@ echo "  target: $TARGET"
 ROOT_FILES=(
   AGENTS.md INVARIANTS.md RAECS_POLICY.yaml RAECS_ROLES.yaml
   RAECS_EXECUTABLES_ALLOWLIST.txt REQUIREMENTS.md RUNBOOK.md
-  TASK_LEDGER.md PROJECT_STATE.md ARCHITECTURE.md
+  TASK_LEDGER.md PROJECT_STATE.md ARCHITECTURE.md Makefile
 )
 for file in "${ROOT_FILES[@]}"; do
   cp "$SOURCE_ROOT/$file" "$TARGET/$file"

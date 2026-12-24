@@ -1,8 +1,8 @@
-# RAECS v3.0 Runbook
+# RAECS v3.1.0 Runbook
 
 ## First run
 ```bash
-cd RAECS-v3.0
+cd raecs-v3
 bash scripts/validate-policy.sh
 bash scripts/health-check.sh
 bash scripts/verify-invariants.sh --report

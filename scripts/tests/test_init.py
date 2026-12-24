@@ -66,7 +66,7 @@ class InitAdoptionTests(unittest.TestCase):
             "AGENTS.md", "INVARIANTS.md", "RAECS_POLICY.yaml", "RAECS_INTENT.yaml",
             "RAECS_ROLES.yaml", "scripts/release-gate.sh", "scripts/init.sh",
             ".github/workflows/raecs.yml", "SKILLS/constitution/SKILL.md",
-            "DECISIONS/ADR-TEMPLATE.md",
+            "DECISIONS/ADR-TEMPLATE.md", "Makefile",
         ):
             self.assertTrue((self.target / required).is_file(), f"missing {required}")
 

@@ -1,7 +1,7 @@
 # RAECS Agent Operating Rules
 
 ## Status
-RAECS v3.0 — Final Governance Baseline
+RAECS v3.1.0 — Final Governance Baseline
 
 ## Prime directive
 Stability first. An agent must preserve a working system before pursuing optimization, refactoring, or feature expansion.

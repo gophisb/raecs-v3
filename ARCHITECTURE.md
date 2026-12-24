@@ -1,4 +1,4 @@
-# RAECS v3.0 Architecture
+# RAECS v3.1.0 Architecture
 
 RAECS is a governance layer around engineering agents. It does not replace the application; it constrains how changes are proposed, executed, verified, recorded, and released.
 
