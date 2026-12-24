@@ -221,7 +221,7 @@ class NegativeGateTests(unittest.TestCase):
         output = combined(result)
         self.assertNotEqual(result.returncode, 0, output)
         self.assertNotIn("RELEASE GATE: PASS", output)
-        self.assertIn("2/16 policy validation", output)
+        self.assertIn("2/18 policy validation", output)
 
     def test_release_gate_blocks_on_scope_violation(self) -> None:
         if nested_gate_active():
@@ -239,7 +239,7 @@ class NegativeGateTests(unittest.TestCase):
         output = combined(result)
         self.assertNotEqual(result.returncode, 0, output)
         self.assertNotIn("RELEASE GATE: PASS", output)
-        self.assertIn("5/16 changed-path scope enforcement", output)
+        self.assertIn("5/18 changed-path scope enforcement", output)
         self.assertIn("unauthorized-change.txt", output)
         self.assertIn("Result: FAIL", output)
 

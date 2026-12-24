@@ -10,6 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/OPLOG" "$tmp/EVALS" "$tmp/DECISIONS"
 cp -a OPLOG/*.log "$tmp/OPLOG/" 2>/dev/null || true
 cp -a EVALS/*.md "$tmp/EVALS/" 2>/dev/null || true
+cp -a EVALS/*.sha256 "$tmp/EVALS/" 2>/dev/null || true
 cp -a DECISIONS/*.md "$tmp/DECISIONS/" 2>/dev/null || true
 cp RAECS_POLICY.yaml RAECS_ROLES.yaml RAECS_INTENT.yaml "$tmp/"
 ( cd "$tmp" && find . -type f -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256 )

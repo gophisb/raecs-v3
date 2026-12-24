@@ -48,6 +48,8 @@ bash scripts/permissions-check.sh
 bash scripts/status-report.sh
 bash scripts/dependency-audit.sh
 bash scripts/verify-invariants.sh --report
+bash scripts/consensus-gate.sh
+bash scripts/evidence-chain.sh verify
 ```
 
 Do not assume a named gate exists unless its script is present. Verify the current `scripts/` directory before invoking a gate. In local Git worktrees, scope-check uses the configured upstream merge-base; when no upstream exists, set `RAECS_BASE_SHA` to the full task-base commit SHA. It refuses to guess from `HEAD^` for multi-commit work.

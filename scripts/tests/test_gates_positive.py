@@ -146,7 +146,7 @@ class CleanTreeGateTests(unittest.TestCase):
         )
         output = combined(result)
         self.assertIn("RELEASE GATE: PASS", output)
-        self.assertIn("16/16", output)
+        self.assertIn("18/18", output)
 
 
 if __name__ == "__main__":

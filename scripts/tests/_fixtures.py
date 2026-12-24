@@ -50,7 +50,9 @@ def make_clean_repo(source: Path | None = None, dest: Path | None = None) -> Pat
     shutil.copytree(
         source,
         dest,
-        ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "*.tar.gz"),
+        ignore=shutil.ignore_patterns(
+            ".git", "__pycache__", "*.pyc", "*.tar.gz", "EVIDENCE_CHAIN.sha256"
+        ),
     )
     run_git(dest, "init", "-q")
     run_git(dest, "config", "user.name", "RAECS Gate Test")

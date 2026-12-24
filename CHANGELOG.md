@@ -3,6 +3,23 @@
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
 ## 3.1.0-dev — 2026-12-24
+- Restored `scripts/evidence-chain.sh` and `scripts/consensus-gate.sh`,
+  which had been removed as obsolete while `RAECS_POLICY.yaml` still listed
+  "triple consensus" and "evidence chain" as required before release.
+  The evidence chain was rewritten so `record` and `verify` agree: entries
+  are hash-linked to the previous entry and to a digest of the current
+  evidence set, and `verify` now detects tampering, removed entries, and
+  stale evidence (the upstream formats were incompatible, so `verify`
+  could never validate a recorded chain).
+- Wired both gates into the release gate as steps 15–16 (now 18 steps);
+  `status-report.sh` prints the chain's real status line.
+- `evidence-export.sh` now bundles the evidence chain with the audit
+  package; the chain file itself is generated state (gitignored).
+- Populated real evidence: initialized the chain, recorded operational
+  entries in `OPLOG/2026-12.log`, and replaced `EVALS/RELEASE-VERIFICATION.md`
+  with a truthful record including what was NOT run (deep secret scanning,
+  external notarization).
+- Added `scripts/tests/test_evidence_consensus.py` (8 tests). Suite: 66.
 - Added `scripts/init.sh`: one-command adoption that copies the governance
   baseline into an existing Git repository, generates a project intent
   manifest, resets the approval record to pending, wires the allowlist,

@@ -15,7 +15,12 @@ printf 'roles: '
 if bash scripts/permissions-check.sh >/dev/null 2>&1; then echo valid; else echo INVALID; fail=1; fi
 printf 'evidence: '
 if [[ -f scripts/evidence-chain.sh ]]; then
-  if bash scripts/evidence-chain.sh verify >/dev/null 2>&1; then echo valid; else echo INVALID; fail=1; fi
+  if ev=$(bash scripts/evidence-chain.sh verify 2>&1); then
+    printf '%s\n' "$ev" | tail -n1 | sed 's/^[[:space:]]*//'
+  else
+    echo INVALID
+    fail=1
+  fi
 else
   echo not-initialized
 fi
