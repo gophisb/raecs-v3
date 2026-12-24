@@ -60,7 +60,7 @@ def validate(root: Path) -> list[str]:
             errors.append("proposed constitution requires pending ADR approval and NOT EFFECTIVE state")
         if ratification_path.is_file():
             ratification = ratification_path.read_text(encoding="utf-8")
-            if re.search(r"^status:\s*approved\s*$", ratification, re.M | re.I):
+            if any(line.strip().lower() == "status: approved" for line in ratification.splitlines()):
                 errors.append("ratification record says approved while constitution remains proposed")
     elif status == "RATIFIED":
         if not ratification_path.is_file():
