@@ -13,6 +13,7 @@ from scope_check import (
     collect_changed_paths,
     determine_task_id,
     is_path_allowed,
+    load_rules,
     load_task_scope,
     validate_allowed_paths,
 )
@@ -132,6 +133,30 @@ class RafeeqPullRequestRegressionTests(unittest.TestCase):
         self.assertTrue(
             is_path_allowed("scripts/android/RafeeqAdhanService.java", app_rules)
         )
+
+
+class ImmutableProjectIntentTests(unittest.TestCase):
+    def test_project_allowlist_is_loaded_from_base_not_worktree(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "RAECS_INTENT.yaml").write_text(
+                'allowed_paths:\\n  - "src/"\\n', encoding="utf-8"
+            )
+            subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "RAECS Test"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "raecs-test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "intent baseline"], check=True)
+            base = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                check=True, stdout=subprocess.PIPE, text=True
+            ).stdout.strip()
+            (root / "RAECS_INTENT.yaml").write_text(
+                'allowed_paths:\\n  - "/"\\n', encoding="utf-8"
+            )
+            rules = load_rules(root, base)
+            self.assertTrue(is_path_allowed("src/app.py", rules))
+            self.assertFalse(is_path_allowed("outside.py", rules))
 
 
 class TaskScopeAuthorizationTests(unittest.TestCase):
