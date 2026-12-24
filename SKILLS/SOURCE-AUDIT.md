@@ -1,10 +1,11 @@
 # Upstream Skill Inventory and Integration Decisions
 
+## Matt Pocock skills
 Upstream: https://github.com/mattpocock/skills  
 Pinned commit: `6634aff3416b6cd9cc6ac825ab68349096ff35eb`  
 Inventory: 39 files named `SKILL.md` at the pinned commit.
 
-## Integrated or adapted (22 upstream workflows represented in 22 RAECS engineering skills)
+### Integrated or adapted (22 upstream workflows represented in 22 RAECS engineering skills)
 
 | Upstream skill | RAECS destination | Decision |
 |---|---|---|
@@ -32,13 +33,14 @@ Inventory: 39 files named `SKILL.md` at the pinned commit.
 | teach | engineering/engineering-teaching | Adapted to short, goal-linked engineering lessons |
 | to-questionnaire | engineering/stakeholder-questionnaire | Adapted; external sending requires approval |
 
-## Additional human-supplied skill
+## Additional skills from other sources
 
 | Source | RAECS destination | Decision |
 |---|---|---|
 | Human-provided `frontend-design` guidance | engineering/frontend-design | Adapted for RAECS; two-pass design review, product-specific visual identity, accessibility, explicit approval, bounded implementation, and evidence-based verification added |
+| OpenClaw `control-ui-e2e` | engineering/browser-ui-e2e-testing | Adapted at pinned source commit `4df5c6a9d045d3263520ddfdd577ef6510407f66`; generalized browser proof, visual captures, recordings, interaction profiling, artifact retention, and run-inspector evidence. OpenClaw-specific paths, helper APIs, fixture names, and command examples were excluded. Three portable reference procedures were authored for visual proof, performance profiling, and execution evidence. |
 
-## Deferred or excluded (15 upstream files)
+## Deferred or excluded (15 Matt Pocock upstream files)
 
 | Upstream skill(s) | Decision | Reason |
 |---|---|---|
@@ -52,4 +54,4 @@ Inventory: 39 files named `SKILL.md` at the pinned commit.
 
 ## Integration boundary
 
-This is a curated adaptation, not a wholesale copy. Upstream-specific subagent, worktree, issue-tracker, Claude Code, and local filesystem assumptions are not treated as available capabilities. Skills never grant permissions. RAECS policy, invariants, enforcement scripts, and human authority remain superior.
+These are curated adaptations, not wholesale copies. Upstream-specific subagent, worktree, issue-tracker, Claude Code, project filesystem, helper API, and command assumptions are not treated as available capabilities. Skills never grant permissions. RAECS policy, invariants, enforcement scripts, and human authority remain superior.
