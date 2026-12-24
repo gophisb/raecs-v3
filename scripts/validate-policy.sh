@@ -37,7 +37,7 @@ if not isinstance(defcon, dict) or any(k not in defcon for k in range(1,6)):
 security = p["security"]
 for key in ("always_forbidden_files","forbidden_content","secret_handling","reporting"):
     if key not in security: print(f"  Missing security.{key}", file=sys.stderr); sys.exit(1)
-for f in ("AGENTS.md","INVARIANTS.md","RAECS_POLICY.yaml",".env"):
+for f in ("AGENTS.md","INVARIANTS.md","RAECS_POLICY.yaml","CONSTITUTION.md","CONSTITUTION_SUPPLEMENT.md","DECISIONS/ADR-001-constitution-foundation.md",".env"):
     if f not in security["always_forbidden_files"]:
         print(f"  Missing protected file: {f}", file=sys.stderr); sys.exit(1)
 governance = p["governance"]
@@ -47,3 +47,5 @@ print("  Policy structure: VALID")
 print("  Version: 3.0.0 | Status: final")
 print("  DEFCON levels: 1-5")
 PY
+
+python3 scripts/constitution_check.py
