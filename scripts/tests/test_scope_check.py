@@ -146,8 +146,8 @@ class RafeeqPullRequestRegressionTests(unittest.TestCase):
 
 class TaskScopeAuthorizationTests(unittest.TestCase):
     def make_base(self, root):
-        (root / "TASK_SCOPES").mkdir()
-        (root / "TASK_SCOPES/RAECS-TEST.yaml").write_text(
+        (root / "EVALS/TASK_SCOPES").mkdir()
+        (root / "EVALS/TASK_SCOPES/RAECS-TEST.yaml").write_text(
             'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "approved"\n'
             'purpose: "test"\nallowed_paths:\n  - "src/"\n'
             'acceptance_criteria:\n  - "test"\n',
@@ -172,7 +172,7 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             base = self.make_base(root)
-            (root / "TASK_SCOPES/RAECS-TEST.yaml").write_text(
+            (root / "EVALS/TASK_SCOPES/RAECS-TEST.yaml").write_text(
                 'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "revoked"\n',
                 encoding="utf-8",
             )
@@ -246,14 +246,14 @@ class ScopeCheckCliTests(unittest.TestCase):
         script_source = Path(__file__).resolve().parents[1] / "scope_check.py"
         (root / "scripts").mkdir()
         (root / "src").mkdir()
-        (root / "TASK_SCOPES").mkdir()
+        (root / "EVALS/TASK_SCOPES").mkdir()
         (root / "scripts/scope_check.py").write_text(
             script_source.read_text(encoding="utf-8"), encoding="utf-8"
         )
         (root / "RAECS_INTENT.yaml").write_text(
             'allowed_paths:\n  - "src/"\n', encoding="utf-8"
         )
-        (root / "TASK_SCOPES/RAECS-TEST.yaml").write_text(
+        (root / "EVALS/TASK_SCOPES/RAECS-TEST.yaml").write_text(
             'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "approved"\n'
             'purpose: "CLI regression"\nallowed_paths:\n  - "src/"\n'
             'acceptance_criteria:\n  - "CLI test passes"\n',
