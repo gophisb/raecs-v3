@@ -183,6 +183,7 @@ def determine_task_id(root: Path) -> tuple[str, str]:
     task_id = os.environ.get("RAECS_TASK_ID", "").strip()
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     event_task_id = ""
+    event_source = ""
     if event_path:
         try:
             event = json.loads(Path(event_path).read_text(encoding="utf-8"))
@@ -195,20 +196,35 @@ def determine_task_id(root: Path) -> tuple[str, str]:
             body = pull_request.get("body") or ""
             if not isinstance(body, str):
                 raise ScopeCheckError("pull request body is malformed")
-            matches = re.findall(r"(?m)^\s*\[RAECS-TASK-ID:\s*(RAECS-[A-Z0-9]+)\s*\]\s*$", body)
+            marker_source = body
+            event_source = "GitHub pull_request.body"
+        else:
+            head_commit = event.get("head_commit")
+            if isinstance(head_commit, dict):
+                message = head_commit.get("message") or ""
+                if not isinstance(message, str):
+                    raise ScopeCheckError("push head_commit message is malformed")
+                marker_source = message
+                event_source = "GitHub push.head_commit.message"
+            else:
+                marker_source = ""
+        if marker_source:
+            matches = re.findall(r"(?m)^\s*\[RAECS-TASK-ID:\s*(RAECS-[A-Z0-9]+)\s*\]\s*$", marker_source)
             if len(matches) != 1:
                 raise ScopeCheckError(
-                    "pull request body must contain exactly one task marker: [RAECS-TASK-ID: RAECS-XXX]"
+                    "GitHub event must contain exactly one task marker: [RAECS-TASK-ID: RAECS-XXX]"
                 )
             event_task_id = matches[0]
     if task_id and event_task_id and task_id != event_task_id:
-        raise ScopeCheckError("RAECS_TASK_ID conflicts with the pull request task marker")
+        raise ScopeCheckError("RAECS_TASK_ID conflicts with the GitHub event task marker")
     selected = task_id or event_task_id
     if not re.fullmatch(r"RAECS-[A-Z0-9]+", selected):
         raise ScopeCheckError(
-            "task ID is required; set RAECS_TASK_ID locally or add [RAECS-TASK-ID: RAECS-XXX] to the pull request body"
+            "task ID is required; set RAECS_TASK_ID locally or add [RAECS-TASK-ID: RAECS-XXX] "
+            "to the pull request body or squash-merge commit title"
         )
-    return selected, "RAECS_TASK_ID" if task_id else "GitHub pull_request.body"
+    return selected, "RAECS_TASK_ID" if task_id else event_source
+
 
 
 def load_task_scope(root: Path, base_sha: str, task_id: str) -> list[tuple[str, bool]]:
