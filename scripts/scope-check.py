@@ -37,7 +37,13 @@ def run_git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedP
 
 
 def valid_repo_path(value: str) -> bool:
-    if not value or value.startswith("/") or "\\" in value or "\x00" in value:
+    if (
+        not value
+        or value.startswith("/")
+        or "\\" in value
+        or "\x00" in value
+        or any(ord(char) < 32 or ord(char) == 127 for char in value)
+    ):
         return False
     parts = value.split("/")
     return all(part not in ("", ".", "..") for part in parts)
@@ -89,6 +95,8 @@ def determine_base_sha(root: Path) -> tuple[str, str]:
             event = json.loads(Path(event_path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise ScopeCheckError(f"cannot read GitHub event payload: {exc}") from exc
+        if not isinstance(event, dict):
+            raise ScopeCheckError("GitHub event payload must be a JSON object")
         if isinstance(event.get("pull_request"), dict):
             base = event["pull_request"].get("base", {}).get("sha", "")
             source = "GitHub pull_request.base.sha"
@@ -105,10 +113,22 @@ def determine_base_sha(root: Path) -> tuple[str, str]:
             raise ScopeCheckError("GitHub event base SHA is malformed")
         return base, source
 
+    upstream = run_git(
+        root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", check=False
+    )
+    if upstream.returncode == 0:
+        upstream_ref = upstream.stdout.decode().strip()
+        merge_base = run_git(root, "merge-base", "HEAD", upstream_ref, check=False)
+        if merge_base.returncode == 0:
+            return merge_base.stdout.decode().strip(), f"local merge-base with {upstream_ref}"
+        raise ScopeCheckError("cannot determine merge-base with the configured upstream")
     parent = run_git(root, "rev-parse", "--verify", "HEAD^", check=False)
-    if parent.returncode == 0:
-        return parent.stdout.decode().strip(), "local HEAD^ fallback"
-    return EMPTY_TREE, "local initial-commit fallback"
+    if parent.returncode != 0:
+        return EMPTY_TREE, "local initial-commit fallback"
+    raise ScopeCheckError(
+        "no GitHub event base or configured upstream; set RAECS_BASE_SHA to the task's full base commit. "
+        "HEAD^ is intentionally not used because it can miss earlier commits in a multi-commit task."
+    )
 
 
 def ensure_base_available(root: Path, base_sha: str) -> None:
