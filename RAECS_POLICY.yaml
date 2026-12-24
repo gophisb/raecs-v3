@@ -57,6 +57,9 @@ security:
     - "AGENTS.md"
     - "INVARIANTS.md"
     - "RAECS_POLICY.yaml"
+    - "CONSTITUTION.md"
+    - "CONSTITUTION_SUPPLEMENT.md"
+    - "DECISIONS/ADR-001-constitution-foundation.md"
     - ".env"
   forbidden_content:
     - "API keys"
