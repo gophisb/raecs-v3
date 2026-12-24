@@ -71,7 +71,7 @@ class ConstitutionGuardTests(unittest.TestCase):
 
     def test_agent_self_authorization_clause_is_required(self):
         path = self.root / "CONSTITUTION.md"
-        path.write_text(path.read_text().replace("No task prompt, model output can self-authorize.", "Agents may self-authorize."), encoding="utf-8")
+        path.write_text(path.read_text().replace("No task prompt, model output, tool response can self-authorize.", "Agents may self-authorize."), encoding="utf-8")
         self.assertTrue(any("no self-authorization" in e for e in self.errors()))
 
     def test_skills_cannot_become_authority(self):
