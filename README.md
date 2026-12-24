@@ -33,7 +33,7 @@ bash scripts/dependency-audit.sh
 bash scripts/verify-invariants.sh --report
 ```
 
-Do not assume a named gate exists unless its script is present. Verify the current `scripts/` directory before invoking a gate.
+Do not assume a named gate exists unless its script is present. Verify the current `scripts/` directory before invoking a gate. In local Git worktrees, scope-check uses the configured upstream merge-base; when no upstream exists, set `RAECS_BASE_SHA` to the full task-base commit SHA. It refuses to guess from `HEAD^` for multi-commit work.
 
 For an application repository, run the applicable gates from the repository root after integrating the governance files and scripts.
 
@@ -52,7 +52,7 @@ For an application repository, run the applicable gates from the repository root
 - `scripts/` — repeatable enforcement gates.
 - `scripts/security-scan.sh` — scans for hidden files, unapproved executables, hooks, persistence artifacts, and high-risk commands.
 - `RAECS_INTENT.yaml` — records approved purpose, paths, forbidden actions, and human-approval boundaries.
-- `scripts/scope-check.py` — fails closed when changed or untracked files fall outside the intent allowlist; directory entries must end in `/` and wildcard patterns are rejected.
+- `scripts/scope-check.py` — fails closed when changed or untracked files fall outside the project-level intent allowlist; directory entries must end in `/` and wildcard patterns are rejected. It does not replace narrower per-task acceptance contracts in `TASK_LEDGER.md`.
 - `RAECS_EXECUTABLES_ALLOWLIST.txt` — explicit allowlist for executable files.
 - `scripts/dependency-audit.sh` — audits supported application dependencies when manifests exist.
 - `scripts/static-analysis.sh` — runs ShellCheck, Bandit, or Semgrep when applicable and available.
