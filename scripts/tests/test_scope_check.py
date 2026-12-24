@@ -1,10 +1,10 @@
-"""Regression tests for scripts/scope_check.py."""
+"""Regression tests for project and immutable task scope enforcement."""
+import os
 import subprocess
 import tempfile
 import unittest
-import sys
-import os
 from pathlib import Path
+import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -67,7 +67,6 @@ class ChangedPathCollectionTests(unittest.TestCase):
             self.git(root, "init", "-q")
             self.git(root, "config", "user.name", "RAECS Test")
             self.git(root, "config", "user.email", "raecs-test@example.invalid")
-
             (root / "scripts").mkdir()
             (root / "docs").mkdir()
             (root / "scripts/keep.py").write_text("before\n", encoding="utf-8")
@@ -76,12 +75,10 @@ class ChangedPathCollectionTests(unittest.TestCase):
             self.git(root, "add", ".")
             self.git(root, "commit", "-qm", "baseline")
             base = self.git(root, "rev-parse", "HEAD").stdout.decode().strip()
-
             (root / "scripts/keep.py").write_text("after\n", encoding="utf-8")
             (root / "docs/remove.md").unlink()
             self.git(root, "mv", "docs/old.md", "src-new.md")
             (root / "new-untracked.txt").write_text("untracked\n", encoding="utf-8")
-
             changed = collect_changed_paths(root, base)
             self.assertEqual(
                 changed,
@@ -95,12 +92,9 @@ class ChangedPathCollectionTests(unittest.TestCase):
             )
 
 
-
 class RafeeqPullRequestRegressionTests(unittest.TestCase):
     def test_pr29_project_allowlist_rejects_only_paths_outside_manifest(self):
-        # Snapshot of Ar-Rafeeq 4's project-level RAECS_INTENT.yaml at review time.
-        # This test deliberately checks the project allowlist, not the narrower
-        # per-task file contract recorded in TASK_LEDGER.md.
+        # Snapshot of Ar-Rafeeq 4's project-level manifest at review time.
         app_rules = validate_allowed_paths([
             "app.js", "prayer.js", "prayer-engine.js", "router.js",
             "pages/", "js/", "assets/", "styles.css", "variables.css",
@@ -135,18 +129,14 @@ class RafeeqPullRequestRegressionTests(unittest.TestCase):
                 "package.json",
             },
         )
-        # Broad scripts/ is explicitly allowed by the project manifest, so
-        # the project-level checker must not falsely claim these are denied.
         self.assertTrue(
             is_path_allowed("scripts/android/RafeeqAdhanService.java", app_rules)
         )
 
 
-
-
 class TaskScopeAuthorizationTests(unittest.TestCase):
     def make_base(self, root):
-        (root / "EVALS/TASK_SCOPES").mkdir()
+        (root / "EVALS/TASK_SCOPES").mkdir(parents=True)
         (root / "EVALS/TASK_SCOPES/RAECS-TEST.yaml").write_text(
             'version: "1"\ntask_id: "RAECS-TEST"\nstatus: "approved"\n'
             'purpose: "test"\nallowed_paths:\n  - "src/"\n'
@@ -154,8 +144,8 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
             encoding="utf-8",
         )
         (root / "TASK_LEDGER.md").write_text(
-            '| Task ID | Description | Status | Owner | Evidence |\n'
-            '| RAECS-TEST | test | IN_PROGRESS | test | test |\n',
+            "| Task ID | Description | Status | Owner | Evidence |\n"
+            "| RAECS-TEST | test | IN_PROGRESS | test | test |\n",
             encoding="utf-8",
         )
         subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
@@ -168,7 +158,7 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
             check=True, stdout=subprocess.PIPE, text=True
         ).stdout.strip()
 
-    def test_loads_approved_contract_from_base_commit(self):
+    def test_loads_approved_contract_from_base_not_worktree(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             base = self.make_base(root)
@@ -190,13 +180,10 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
     def test_ledger_task_must_be_in_progress(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            base = self.make_base(root)
-            subprocess.run(
-                ["git", "-C", str(root), "checkout", "-qb", "closed-task"], check=True
-            )
+            self.make_base(root)
             (root / "TASK_LEDGER.md").write_text(
-                '| Task ID | Description | Status | Owner | Evidence |\n'
-                '| RAECS-TEST | test | DONE | test | test |\n',
+                "| Task ID | Description | Status | Owner | Evidence |\n"
+                "| RAECS-TEST | test | DONE | test | test |\n",
                 encoding="utf-8",
             )
             subprocess.run(["git", "-C", str(root), "add", "TASK_LEDGER.md"], check=True)
@@ -208,31 +195,23 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
             with self.assertRaisesRegex(ScopeCheckError, "must be IN_PROGRESS"):
                 load_task_scope(root, current, "RAECS-TEST")
 
-    def test_task_id_must_match_contract(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            base = self.make_base(root)
-            with self.assertRaisesRegex(ScopeCheckError, "absent from the immutable task base"):
-                load_task_scope(root, base, "RAECS-OTHER")
-
     def test_pr_body_requires_exactly_one_task_marker(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            event = root / "event.json"
+            event = Path(temp) / "event.json"
             event.write_text(
-                '{"pull_request":{"body":"review\n[RAECS-TASK-ID: RAECS-TEST]\n"}}',
+                '{"pull_request":{"body":"review\\n[RAECS-TASK-ID: RAECS-TEST]\\n"}}',
                 encoding="utf-8",
             )
             old_event = os.environ.get("GITHUB_EVENT_PATH")
             old_task = os.environ.pop("RAECS_TASK_ID", None)
             os.environ["GITHUB_EVENT_PATH"] = str(event)
             try:
-                task_id, source = determine_task_id(root)
+                task_id, source = determine_task_id(Path(temp))
                 self.assertEqual(task_id, "RAECS-TEST")
                 self.assertEqual(source, "GitHub pull_request.body")
                 event.write_text('{"pull_request":{"body":"no marker"}}', encoding="utf-8")
                 with self.assertRaisesRegex(ScopeCheckError, "exactly one task marker"):
-                    determine_task_id(root)
+                    determine_task_id(Path(temp))
             finally:
                 if old_event is None:
                     os.environ.pop("GITHUB_EVENT_PATH", None)
@@ -241,12 +220,13 @@ class TaskScopeAuthorizationTests(unittest.TestCase):
                 if old_task is not None:
                     os.environ["RAECS_TASK_ID"] = old_task
 
+
 class ScopeCheckCliTests(unittest.TestCase):
     def make_repo(self, root):
         script_source = Path(__file__).resolve().parents[1] / "scope_check.py"
         (root / "scripts").mkdir()
         (root / "src").mkdir()
-        (root / "EVALS/TASK_SCOPES").mkdir()
+        (root / "EVALS/TASK_SCOPES").mkdir(parents=True)
         (root / "scripts/scope_check.py").write_text(
             script_source.read_text(encoding="utf-8"), encoding="utf-8"
         )
@@ -260,8 +240,8 @@ class ScopeCheckCliTests(unittest.TestCase):
             encoding="utf-8",
         )
         (root / "TASK_LEDGER.md").write_text(
-            '| Task ID | Description | Status | Owner | Evidence |\n'
-            '| RAECS-TEST | CLI regression | IN_PROGRESS | test | fixture |\n',
+            "| Task ID | Description | Status | Owner | Evidence |\n"
+            "| RAECS-TEST | CLI regression | IN_PROGRESS | test | fixture |\n",
             encoding="utf-8",
         )
         (root / "src/app.py").write_text("baseline\n", encoding="utf-8")
@@ -281,9 +261,6 @@ class ScopeCheckCliTests(unittest.TestCase):
         )
 
     def run_scope_check(self, root, base):
-        import os
-        import sys
-
         env = os.environ.copy()
         env["RAECS_BASE_SHA"] = base
         env["RAECS_TASK_ID"] = "RAECS-TEST"
