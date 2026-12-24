@@ -53,6 +53,7 @@ class ConstitutionGuardTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "DECISIONS").mkdir()
         (self.root / "EVALS").mkdir()
+        (self.root / "EVALS/CONSTITUTION-RATIFICATION.md").write_text("status: pending\ndocument_version: 1.0.0-draft\napproved_version: NONE\neffective_date: NOT EFFECTIVE\napproval_reference: NONE\n", encoding="utf-8")
         (self.root / "scripts").mkdir()
         (self.root / "CONSTITUTION.md").write_text(CONSTITUTION, encoding="utf-8")
         (self.root / "CONSTITUTION_SUPPLEMENT.md").write_text(SUPPLEMENT, encoding="utf-8")
@@ -87,6 +88,11 @@ class ConstitutionGuardTests(unittest.TestCase):
         path = self.root / "CONSTITUTION.md"
         path.write_text(path.read_text().replace("fail closed for missing or malformed mandatory governance artifacts", "skip missing governance artifacts"), encoding="utf-8")
         self.assertTrue(any("fail-closed enforcement" in e for e in self.errors()))
+
+    def test_approved_ratification_cannot_coexist_with_proposed_status(self):
+        path = self.root / "EVALS/CONSTITUTION-RATIFICATION.md"
+        path.write_text("status: approved\\n", encoding="utf-8")
+        self.assertTrue(any("says approved while constitution remains proposed" in e for e in self.errors()))
 
     def test_ratified_status_without_ratification_record_is_rejected(self):
         path = self.root / "CONSTITUTION.md"
