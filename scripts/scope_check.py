@@ -209,7 +209,7 @@ def determine_task_id(root: Path) -> tuple[str, str]:
             else:
                 marker_source = ""
         if marker_source:
-            matches = re.findall(r"(?m)^\s*\[RAECS-TASK-ID:\s*(RAECS-[A-Z0-9]+)\s*\]\s*$", marker_source)
+            matches = re.findall(r"(?m)^\s*\[RAECS-TASK-ID:\s*(RAECS-[A-Z0-9]+)\s*\](?:\s+.*)?$", marker_source)
             if len(matches) != 1:
                 raise ScopeCheckError(
                     "GitHub event must contain exactly one task marker: [RAECS-TASK-ID: RAECS-XXX]"
