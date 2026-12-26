@@ -2,6 +2,25 @@
 
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
+## Unreleased — review stage 4 remediation (2026-12-24)
+- Made evidence-chain verification fail closed: missing and stale chains now
+  exit 1. The release gate verifies only (it no longer records/blesses the
+  current evidence state); refreshing the chain is an explicit operator action
+  via `make evidence`. The generated objective-evidence outputs are excluded
+  from the freshness snapshot (steps 13–14 still verify them), the chain file
+  is now tracked instead of gitignored, and an optional external head anchor
+  (`RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD`) is supported and wired in CI via a
+  repository variable.
+- Protected the judging machinery itself: `git-integrity.sh` now treats the
+  release gate, evidence/consensus/scope and other security scripts, the test
+  suite, workflows, `.gitignore`, and `Makefile` as protected paths requiring
+  governance approval; added `.github/CODEOWNERS` and read-only CI token
+  permissions.
+- Required `LICENSE` to be present: added it to the step-18 release-file list
+  and to the new `required_present_paths` intent field enforced by
+  `scope_check.py`, so deleting a required file fails even when its path is
+  otherwise allowed.
+
 ## 3.1.0 — 2026-12-24
 - **Release v3.1.0**: version markers aligned across policy, validators,
   gate banners, and documentation per `DECISIONS/ADR-20261224-001`;

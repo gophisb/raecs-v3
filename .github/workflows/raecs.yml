@@ -8,6 +8,9 @@ concurrency:
   group: raecs-gate-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   governance:
     runs-on: ubuntu-latest
@@ -25,6 +28,11 @@ jobs:
           sudo apt-get install -y shellcheck
           python -m pip install pyyaml bandit pip-audit semgrep
       - name: Release gate
+        env:
+          # Optional external anchor: set the repository variable to the
+          # expected chain head (last entry hash) to pin verification to a
+          # value recorded outside this tree. Empty means no pin supplied.
+          RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD: ${{ vars.RAECS_EVIDENCE_CHAIN_HEAD }}
         run: bash scripts/release-gate.sh
       - name: Collect evidence
         if: always()

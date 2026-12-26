@@ -65,3 +65,16 @@ gh api -X PATCH repos/OWNER/REPO/branches/main/protection \
 Every run — including failed gates — uploads a `raecs-evidence-*` artifact
 containing the status report, objective evidence, verification log, and the
 evidence chain, so red builds keep their evidence too.
+
+## Evidence chain bootstrap and anchoring
+
+The release gate **verifies** the evidence chain; it never records one. Before
+the first release-gate run in a repository, an operator explicitly initializes
+or refreshes the chain (`make evidence`) and commits the resulting
+`EVALS/EVIDENCE_CHAIN.sha256`. Verification is fail-closed: a missing, empty,
+malformed, stale, or internally inconsistent chain fails the gate. For an
+external anchor, set the repository variable `RAECS_EVIDENCE_CHAIN_HEAD` to the
+expected chain-head hash (the first field of the last chain entry); the gate
+then also fails on any head mismatch. Branch protection and CODEOWNERS review
+remain operator-configured GitHub settings and must be enabled separately —
+see the branch-protection guidance above.

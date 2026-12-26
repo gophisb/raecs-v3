@@ -71,6 +71,39 @@ def validate_allowed_paths(raw: object) -> list[tuple[str, bool]]:
     return rules
 
 
+def validate_required_present_paths(raw: object) -> list[str]:
+    """Validate the optional required_present_paths manifest field.
+
+    Entries are exact file paths that must exist in the tree. Unlike
+    allowed_paths, directory prefixes are not meaningful here: presence of a
+    directory must not satisfy a required-file obligation.
+    """
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ScopeCheckError("required_present_paths must be a list")
+    seen: set[str] = set()
+    required: list[str] = []
+    for item in raw:
+        if not isinstance(item, str) or not item:
+            raise ScopeCheckError("each required_present_paths entry must be a non-empty string")
+        if item.endswith("/"):
+            raise ScopeCheckError(f"required_present_paths entries must be files, not directories: {item!r}")
+        if not valid_repo_path(item):
+            raise ScopeCheckError(f"invalid required_present_paths entry: {item!r}")
+        if any(char in item for char in "*?[]"):
+            raise ScopeCheckError(f"wildcards are not supported in required_present_paths: {item!r}")
+        if item in seen:
+            raise ScopeCheckError(f"duplicate required_present_paths entry: {item!r}")
+        seen.add(item)
+        required.append(item)
+    return required
+
+
+def find_missing_required_paths(root: Path, required: Iterable[str]) -> list[str]:
+    return [path for path in required if not (root / path).is_file()]
+
+
 def is_path_allowed(path: str, rules: Iterable[tuple[str, bool]]) -> bool:
     if not valid_repo_path(path):
         return False
@@ -159,7 +192,7 @@ def collect_changed_paths(root: Path, base_sha: str) -> set[str]:
     return paths
 
 
-def load_rules(root: Path) -> list[tuple[str, bool]]:
+def load_manifest(root: Path) -> tuple[list[tuple[str, bool]], list[str]]:
     try:
         import yaml
     except ImportError as exc:
@@ -173,7 +206,15 @@ def load_rules(root: Path) -> list[tuple[str, bool]]:
         raise ScopeCheckError(f"cannot parse RAECS_INTENT.yaml: {exc}") from exc
     if not isinstance(data, dict):
         raise ScopeCheckError("RAECS_INTENT.yaml must contain a YAML mapping")
-    return validate_allowed_paths(data.get("allowed_paths"))
+    return (
+        validate_allowed_paths(data.get("allowed_paths")),
+        validate_required_present_paths(data.get("required_present_paths")),
+    )
+
+
+def load_rules(root: Path) -> list[tuple[str, bool]]:
+    rules, _required = load_manifest(root)
+    return rules
 
 
 def main() -> int:
@@ -187,20 +228,29 @@ def main() -> int:
         if root_result.returncode:
             raise ScopeCheckError("not inside a Git work tree")
         root = Path(root_result.stdout.decode().strip())
-        rules = load_rules(root)
+        rules, required_present = load_manifest(root)
         base_sha, base_source = determine_base_sha(root)
         ensure_base_available(root, base_sha)
         changed = sorted(collect_changed_paths(root, base_sha))
 
         denied = [path for path in changed if not is_path_allowed(path, rules)]
+        missing_required = find_missing_required_paths(root, required_present)
         print("RAECS INTENT PATH SCOPE")
         print(f"Base source: {base_source}")
         print(f"Changed paths: {len(changed)}")
+        if missing_required:
+            print("BLOCKED — required paths missing:")
+            for path in missing_required:
+                print(f"  ✗ {path}")
         if denied:
             print("BLOCKED — paths outside allowed_paths:")
             for path in denied:
                 print(f"  ✗ {path}")
-            print(f"Result: FAIL ({len(denied)} unauthorized path(s))")
+        if missing_required or denied:
+            print(
+                f"Result: FAIL ({len(missing_required)} missing required path(s), "
+                f"{len(denied)} unauthorized path(s))"
+            )
             return 1
         print("Result: PASS — every changed path is within allowed_paths")
         return 0

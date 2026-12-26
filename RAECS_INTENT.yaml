@@ -7,6 +7,7 @@ allowed_paths:
   - "LICENSE"
   - ".gitignore"
   - ".github/workflows/"
+  - ".github/CODEOWNERS"
   - "Makefile"
   - "EVALS/"
   - "DECISIONS/"
@@ -16,6 +17,8 @@ allowed_paths:
   - "TASK_LEDGER.md"
   - "scripts/"
   - "RAECS_EXECUTABLES_ALLOWLIST.txt"
+required_present_paths:
+  - "LICENSE"
 forbidden_actions:
   - "execute unreviewed downloaded code"
   - "exfiltrate secrets or private data"

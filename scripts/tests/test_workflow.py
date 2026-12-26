@@ -70,6 +70,16 @@ class WorkflowStructureTests(unittest.TestCase):
         collect = next(s for s in self.steps() if "Collect evidence" in str(s.get("name", "")))
         self.assertIn("EVIDENCE_CHAIN", str(collect.get("run", "")))
 
+    def test_workflow_token_is_read_only_and_chain_anchor_is_wired(self) -> None:
+        permissions = self.data.get("permissions", {})
+        self.assertEqual(permissions.get("contents"), "read")
+        gate_steps = [
+            s for s in self.steps() if "release-gate.sh" in str(s.get("run", ""))
+        ]
+        self.assertEqual(len(gate_steps), 1)
+        env = gate_steps[0].get("env", {})
+        self.assertIn("RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD", env)
+
     def test_concurrent_runs_on_the_same_ref_cancel(self) -> None:
         concurrency = self.data.get("concurrency", {})
         self.assertTrue(concurrency.get("cancel-in-progress"))

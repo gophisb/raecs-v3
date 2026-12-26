@@ -10,8 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scope_check import (
     ScopeCheckError,
     collect_changed_paths,
+    find_missing_required_paths,
     is_path_allowed,
     validate_allowed_paths,
+    validate_required_present_paths,
 )
 
 
@@ -37,6 +39,26 @@ class AllowedPathTests(unittest.TestCase):
 
     def test_traversal_candidate_is_denied(self):
         self.assertFalse(is_path_allowed("scripts/../outside.txt", self.rules))
+
+    def test_required_present_paths_are_exact_files(self):
+        self.assertEqual(
+            validate_required_present_paths(["LICENSE", "README.md"]),
+            ["LICENSE", "README.md"],
+        )
+        self.assertEqual(validate_required_present_paths(None), [])
+        for invalid in (["docs/"], ["*.md"], ["LICENSE", "LICENSE"]):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ScopeCheckError):
+                    validate_required_present_paths(invalid)
+
+    def test_missing_required_paths_are_reported(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "README.md").write_text("present\n", encoding="utf-8")
+            self.assertEqual(
+                find_missing_required_paths(root, ["README.md", "LICENSE"]),
+                ["LICENSE"],
+            )
 
     def test_wildcards_are_rejected(self):
         with self.assertRaises(ScopeCheckError):
@@ -201,6 +223,38 @@ class ScopeCheckCliTests(unittest.TestCase):
             result = self.run_scope_check(root, base)
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn("outside.txt", result.stdout)
+            self.assertIn("Result: FAIL", result.stdout)
+
+    def make_repo_with_required_license(self, root):
+        script_source = Path(__file__).resolve().parents[1] / "scope_check.py"
+        (root / "scripts").mkdir()
+        (root / "src").mkdir()
+        (root / "scripts/scope_check.py").write_text(
+            script_source.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        (root / "RAECS_INTENT.yaml").write_text(
+            'allowed_paths:\n  - "src/"\n  - "LICENSE"\n'
+            'required_present_paths:\n  - "LICENSE"\n',
+            encoding="utf-8",
+        )
+        (root / "src/app.py").write_text("baseline\n", encoding="utf-8")
+        (root / "LICENSE").write_text("fixture license\n", encoding="utf-8")
+        self.git(root, "init", "-q")
+        self.git(root, "config", "user.name", "RAECS Test")
+        self.git(root, "config", "user.email", "raecs-test@example.invalid")
+        self.git(root, "add", ".")
+        self.git(root, "commit", "-qm", "baseline")
+        return self.git(root, "rev-parse", "HEAD").stdout.decode().strip()
+
+    def test_cli_blocks_deleted_required_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = self.make_repo_with_required_license(root)
+            (root / "LICENSE").unlink()
+            result = self.run_scope_check(root, base)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("required paths missing", result.stdout)
+            self.assertIn("LICENSE", result.stdout)
             self.assertIn("Result: FAIL", result.stdout)
 
     def test_cli_fails_closed_for_invalid_base_sha(self):

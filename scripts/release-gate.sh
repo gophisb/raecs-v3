@@ -33,7 +33,9 @@ bash scripts/objective-evidence.sh
 echo "14/18 objective evidence verification"
 bash scripts/verify-objective-evidence.sh
 echo "15/18 evidence chain"
-bash scripts/evidence-chain.sh record
+# Verify-only: recording here would bless whatever evidence state the tree
+# happens to be in. Refreshing the chain is an explicit operator action
+# (make evidence) performed before the gate, never by the gate itself.
 bash scripts/evidence-chain.sh verify
 echo "16/18 triple consensus"
 bash scripts/consensus-gate.sh
@@ -42,7 +44,7 @@ bash scripts/status-report.sh
 echo "18/18 governance consistency"
 python3 - <<'PY'
 from pathlib import Path
-required = ["AGENTS.md","INVARIANTS.md","RAECS_POLICY.yaml","RAECS_INTENT.yaml","RAECS_ROLES.yaml","RAECS_EXECUTABLES_ALLOWLIST.txt","PROJECT_STATE.md","TASK_LEDGER.md","ARCHITECTURE.md","RUNBOOK.md","CHANGELOG.md"]
+required = ["AGENTS.md","INVARIANTS.md","RAECS_POLICY.yaml","RAECS_INTENT.yaml","RAECS_ROLES.yaml","RAECS_EXECUTABLES_ALLOWLIST.txt","PROJECT_STATE.md","TASK_LEDGER.md","ARCHITECTURE.md","RUNBOOK.md","CHANGELOG.md","LICENSE"]
 missing = [p for p in required if not Path(p).is_file()]
 if missing:
     raise SystemExit(f"Missing release files: {missing}")

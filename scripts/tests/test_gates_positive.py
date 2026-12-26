@@ -118,6 +118,9 @@ class CleanTreeGateTests(unittest.TestCase):
 
     # -- reporting and workflow gates ---------------------------------------
     def test_status_report(self) -> None:
+        # Status verification is fail-closed: initialize/record the chain
+        # explicitly first, as an operator would before a release check.
+        self.gate("evidence-chain.sh", "record")
         result = self.gate("status-report.sh")
         output = combined(result)
         self.assertIn("RAECS OPERATIONAL STATUS", output)
@@ -139,6 +142,9 @@ class CleanTreeGateTests(unittest.TestCase):
     def test_release_gate_full_pass(self) -> None:
         if nested_gate_active():
             self.skipTest("already running inside a release gate")
+        # The release gate verifies (never records) the chain, so a clean
+        # tree must have an initialized, current chain before the gate run.
+        self.gate("evidence-chain.sh", "record")
         result = self.gate(
             "release-gate.sh",
             extra_env={"RAECS_NESTED_GATE": "1"},

@@ -1,8 +1,8 @@
 """Tests for the restored evidence-chain and triple-consensus gates.
 
 evidence-chain.sh must be tamper-evident: linkage breaks and removed
-entries fail verification, stale evidence is reported honestly, and an
-absent chain is "not initialized" rather than a failure. consensus-gate.sh
+entries fail verification, and verification is fail-closed — a missing or
+stale chain is a failure, not a warning. consensus-gate.sh
 must pass only when all three independent controls pass.
 """
 from __future__ import annotations
@@ -24,7 +24,8 @@ class EvidenceChainTests(unittest.TestCase):
     def test_verify_reports_not_initialized_without_chain(self) -> None:
         repo = self.fixture()
         result = run_gate(repo, "evidence-chain.sh", "verify")
-        self.assertEqual(result.returncode, 0, combined(result))
+        # Fail closed: an absent chain must never look like a passing check.
+        self.assertNotEqual(result.returncode, 0, combined(result))
         self.assertIn("not initialized", combined(result))
 
     def test_record_then_verify_is_fresh_and_valid(self) -> None:
@@ -78,9 +79,40 @@ class EvidenceChainTests(unittest.TestCase):
         with oplog.open("a", encoding="utf-8") as handle:
             handle.write("[2026-12-24T00:00:00Z] [STALE-TEST] [agent] [test] change\n")
         result = run_gate(repo, "evidence-chain.sh", "verify")
-        # Stale is honest, not fatal: the chain itself is intact.
-        self.assertEqual(result.returncode, 0, combined(result))
+        # Fail closed: evidence changed since the last record must fail
+        # verification until an operator records it explicitly.
+        self.assertNotEqual(result.returncode, 0, combined(result))
         self.assertIn("stale", combined(result))
+
+    def test_generated_objective_files_do_not_make_chain_stale(self) -> None:
+        repo = self.fixture()
+        run_gate(repo, "evidence-chain.sh", "record")
+        generated = run_gate(repo, "objective-evidence.sh")
+        self.assertEqual(generated.returncode, 0, combined(generated))
+        verified = run_gate(repo, "evidence-chain.sh", "verify")
+        self.assertEqual(verified.returncode, 0, combined(verified))
+        self.assertIn("current", combined(verified))
+
+    def test_verify_checks_external_expected_head(self) -> None:
+        repo = self.fixture()
+        run_gate(repo, "evidence-chain.sh", "record")
+        chain = repo / "EVALS" / "EVIDENCE_CHAIN.sha256"
+        head = chain.read_text(encoding="utf-8").splitlines()[-1].split()[0]
+        matched = run_gate(
+            repo,
+            "evidence-chain.sh",
+            "verify",
+            extra_env={"RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD": head},
+        )
+        self.assertEqual(matched.returncode, 0, combined(matched))
+        mismatched = run_gate(
+            repo,
+            "evidence-chain.sh",
+            "verify",
+            extra_env={"RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD": "0" * 64},
+        )
+        self.assertNotEqual(mismatched.returncode, 0, combined(mismatched))
+        self.assertIn("head mismatch", combined(mismatched))
 
 
 class ConsensusGateTests(unittest.TestCase):

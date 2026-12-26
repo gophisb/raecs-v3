@@ -1,27 +1,35 @@
 # RAECS Project State
 
-status: RELEASE_READY
+status: HARDENING_IN_PROGRESS
 version: 3.1.0
 baseline: engineering-governance
 integration_branch: main
-last_verified: 2026-12-24 (release gate 18/18 PASS on the committed tree)
+last_verified: 2026-12-24 (v3.1.0 release gate 18/18 PASS; review stage-4 remediation pending re-attack)
 
 ## Current objective
-Ship the v3.1.0 practical-hardening release: licensed, tested, adoptable,
-with real evidence and enforced CI — then maintain the baseline through
-governed PRs.
+Remediate the independent adversarial-review findings against v3.1.0
+(fail-closed evidence, protected gate machinery, required LICENSE presence),
+then re-run the attacks before any new release claim.
 
 ## System posture
 - MIT license declared (LICENSE) and referenced from README and intent.
-- Gate test suite of 74 tests: positive (every gate passes on a clean
+- Gate test suite of 81 tests: positive (every gate passes on a clean
   tree), negative (every gate fails closed when its contract is violated),
   end-to-end break tests (steps 2, 5, 15, 16 of the release gate),
   scope-check regressions, adoption tests, and workflow structure tests.
 - `scripts/init.sh` adopts RAECS into an existing Git repository with one
   command and smoke-tests the core gates in the target.
 - `scripts/evidence-chain.sh` and `scripts/consensus-gate.sh` restored and
-  wired into the 18-step release gate; the chain has real linkage
-  verification (tamper, deletion, malformed, stale detection).
+  wired into the 18-step release gate; verification is fail-closed
+  (tamper, deletion, malformed, missing, and stale all exit 1), the release
+  gate verifies without recording, the chain file is tracked, and an
+  optional external head anchor is supported.
+- Gate machinery is protected: `git-integrity.sh` requires governance
+  approval for changes to the release gate, evidence/consensus/scope
+  scripts, tests, workflows, `.gitignore`, and `Makefile`; CI runs with a
+  read-only token and `.github/CODEOWNERS` routes those paths to the owner.
+- `LICENSE` is a required-present path: deleting it fails scope enforcement
+  and the step-18 release-file check even though the path remains allowed.
 - CI uploads a `raecs-evidence-*` artifact on every run, including failed
   gates (`if: always()`); branch-protection guidance lives in RUNBOOK.md.
 - Evidence populated truthfully: OPLOG stage records, initialized evidence
@@ -33,7 +41,7 @@ governed PRs.
   unchanged from the v3.0.0 baseline.
 
 ## Operational log
-See OPLOG/2026-12.log for stages 1–5 activity.
+See OPLOG/2026-12.log for stages 1–5 activity and the review stage-4 entry.
 
 ## SLO metrics
 - mission_success_rate: not_measured

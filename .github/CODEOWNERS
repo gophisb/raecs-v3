@@ -1,0 +1,29 @@
+# Security-critical surfaces require owner review (enforced when branch
+# protection requires CODEOWNERS approval). Keep this list aligned with the
+# protected-paths regex in scripts/git-integrity.sh.
+* @gophisb
+
+.github/workflows/ @gophisb
+.github/CODEOWNERS @gophisb
+.gitignore @gophisb
+Makefile @gophisb
+AGENTS.md @gophisb
+INVARIANTS.md @gophisb
+RAECS_POLICY.yaml @gophisb
+RAECS_INTENT.yaml @gophisb
+EVALS/GOVERNANCE-APPROVAL.md @gophisb
+scripts/release-gate.sh @gophisb
+scripts/evidence-chain.sh @gophisb
+scripts/consensus-gate.sh @gophisb
+scripts/git-integrity.sh @gophisb
+scripts/scope_check.py @gophisb
+scripts/verify-invariants.sh @gophisb
+scripts/security-scan.sh @gophisb
+scripts/validate-policy.sh @gophisb
+scripts/intent-check.sh @gophisb
+scripts/permissions-check.sh @gophisb
+scripts/secrets-audit.sh @gophisb
+scripts/static-analysis.sh @gophisb
+scripts/objective-evidence.sh @gophisb
+scripts/verify-objective-evidence.sh @gophisb
+scripts/tests/ @gophisb

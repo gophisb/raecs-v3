@@ -18,7 +18,7 @@ else
   printf '  ✓ no tracked Git hooks\n'
 fi
 
-protected='^(AGENTS\.md|INVARIANTS\.md|RAECS_POLICY\.yaml|scripts/verify-invariants\.sh|scripts/security-scan\.sh|EVALS/GOVERNANCE-APPROVAL\.md)$'
+protected='^(AGENTS\.md|INVARIANTS\.md|RAECS_POLICY\.yaml|RAECS_INTENT\.yaml|EVALS/GOVERNANCE-APPROVAL\.md|\.gitignore|Makefile|\.github/workflows/.*|\.github/CODEOWNERS|scripts/release-gate\.sh|scripts/evidence-chain\.sh|scripts/consensus-gate\.sh|scripts/git-integrity\.sh|scripts/scope_check\.py|scripts/verify-invariants\.sh|scripts/security-scan\.sh|scripts/validate-policy\.sh|scripts/intent-check\.sh|scripts/permissions-check\.sh|scripts/secrets-audit\.sh|scripts/static-analysis\.sh|scripts/objective-evidence\.sh|scripts/verify-objective-evidence\.sh|scripts/tests/.*)$'
 mapfile -t changed < <({ git diff --name-only; git diff --cached --name-only; git diff --name-only HEAD^ HEAD 2>/dev/null || true; } | sort -u)
 protected_changes=()
 for path in "${changed[@]}"; do

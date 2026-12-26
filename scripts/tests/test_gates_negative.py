@@ -188,6 +188,26 @@ class NegativeGateTests(unittest.TestCase):
         self.assertIn("PROTECTED_CHANGE", combined(result))
         self.assertIn("AGENTS.md", combined(result))
 
+    def test_git_integrity_blocks_release_gate_change_without_approval(self) -> None:
+        repo = self.fixture()
+        approval = repo / "EVALS" / "GOVERNANCE-APPROVAL.md"
+        approval.write_text(
+            approval.read_text(encoding="utf-8").replace(
+                "status: approved", "status: pending"
+            ),
+            encoding="utf-8",
+        )
+        run_git(repo, "add", "-A")
+        if run_git(repo, "diff", "--cached", "--quiet", check=False).returncode != 0:
+            run_git(repo, "commit", "-qm", "withdraw governance approval")
+        gate = repo / "scripts" / "release-gate.sh"
+        with gate.open("a", encoding="utf-8") as handle:
+            handle.write("\n# unauthorized gate edit attempt\n")
+        result = run_gate(repo, "git-integrity.sh")
+        self.assertNotEqual(result.returncode, 0, combined(result))
+        self.assertIn("PROTECTED_CHANGE", combined(result))
+        self.assertIn("scripts/release-gate.sh", combined(result))
+
     # -- artifacts and workflows --------------------------------------------
     def test_artifact_sign_detects_tampering(self) -> None:
         repo = self.fixture()
@@ -283,6 +303,10 @@ class NegativeGateTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
+        # Record this deliberate evidence change so step 15 passes on
+        # freshness/linkage and the withdrawal is judged at step 16.
+        recorded = run_gate(repo, "evidence-chain.sh", "record")
+        self.assertEqual(recorded.returncode, 0, combined(recorded))
         result = run_gate(
             repo,
             "release-gate.sh",

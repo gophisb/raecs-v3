@@ -20,5 +20,12 @@ if missing:
     raise SystemExit(f'Missing intent fields: {missing}')
 if not isinstance(p['allowed_paths'], list) or not all(isinstance(x, str) for x in p['allowed_paths']):
     raise SystemExit('allowed_paths must be a list of strings')
+required_present = p.get('required_present_paths', [])
+if not isinstance(required_present, list) or not all(isinstance(x, str) and x and not x.endswith('/') for x in required_present):
+    raise SystemExit('required_present_paths must be a list of file paths')
+if len(set(required_present)) != len(required_present):
+    raise SystemExit('required_present_paths contains duplicates')
+if any(any(char in x for char in '*?[]') for x in required_present):
+    raise SystemExit('required_present_paths must not contain wildcards')
 print('  ✓ intent manifest structure valid')
 PY
