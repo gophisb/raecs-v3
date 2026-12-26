@@ -79,6 +79,7 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertEqual(len(gate_steps), 1)
         env = gate_steps[0].get("env", {})
         self.assertIn("RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD", env)
+        self.assertIn("RAECS_GOVERNANCE_ALLOWED_SIGNERS_SHA256", env)
 
     def test_concurrent_runs_on_the_same_ref_cancel(self) -> None:
         concurrency = self.data.get("concurrency", {})

@@ -13,6 +13,7 @@ RAECS uses explicit task IDs to keep agent work bounded and auditable.
 | RAECS-312 | Stage 4: CI evidence artifacts, branch-protection guide, end-to-end break tests | DONE | agent/human | commit `bb4c6e5`; `.github/workflows/raecs.yml`; `RUNBOOK.md` |
 | RAECS-313 | Stage 5: Makefile, v3.1.0 version alignment, release tag | DONE | agent/human | ADR-20261224-001; tag `v3.1.0` |
 | RAECS-314 | Review stage 4: fail-closed evidence chain, protected gate machinery, required LICENSE presence | DONE | agent/human | adversarial-review remediation; `scripts/evidence-chain.sh`, `scripts/git-integrity.sh`, `scripts/scope_check.py`; full suite and release gate evidence in review-stage reports |
+| RAECS-315 | Review stage 8: signed governance approval replacing self-asserted status/env approval | DONE | agent/human | `scripts/git-integrity.sh`; `EVALS/GOVERNANCE-APPROVAL.md.sig`; `EVALS/governance-allowed-signers`; reviewer re-key required before production reliance; stage-9 re-attack pending |
 
 ## Rules
 - Every material task gets a unique ID.

@@ -208,6 +208,24 @@ class NegativeGateTests(unittest.TestCase):
         self.assertIn("PROTECTED_CHANGE", combined(result))
         self.assertIn("scripts/release-gate.sh", combined(result))
 
+    def test_git_integrity_rejects_forged_approval_and_env_bypass(self) -> None:
+        repo = self.fixture()
+        approval = repo / "EVALS" / "GOVERNANCE-APPROVAL.md"
+        with approval.open("a", encoding="utf-8") as handle:
+            handle.write("\nForged approval extension.\n")
+        with (repo / "AGENTS.md").open("a", encoding="utf-8") as handle:
+            handle.write("\nUnauthorized edit attempt.\n")
+        result = run_gate(repo, "git-integrity.sh")
+        self.assertNotEqual(result.returncode, 0, combined(result))
+        self.assertIn("PROTECTED_CHANGE", combined(result))
+        self.assertIn("valid signed governance approval", combined(result))
+        env_result = run_gate(
+            repo,
+            "git-integrity.sh",
+            extra_env={"RAECS_GOVERNANCE_APPROVED": "1"},
+        )
+        self.assertNotEqual(env_result.returncode, 0, combined(env_result))
+
     # -- artifacts and workflows --------------------------------------------
     def test_artifact_sign_detects_tampering(self) -> None:
         repo = self.fixture()

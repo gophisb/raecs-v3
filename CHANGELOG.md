@@ -21,6 +21,14 @@
   `scope_check.py`, so deleting a required file fails even when its path is
   otherwise allowed.
 
+- Replaced self-asserted governance approval with a signed approval record:
+  `git-integrity.sh` now verifies a detached SSH signature over
+  `EVALS/GOVERNANCE-APPROVAL.md` against `EVALS/governance-allowed-signers`
+  (optional hash pin via `RAECS_GOVERNANCE_ALLOWED_SIGNERS_SHA256`) and fails
+  closed otherwise; the `RAECS_GOVERNANCE_APPROVED` environment bypass is
+  removed. The stage-8 demonstration key must be replaced by the reviewer's
+  own key before production reliance (see RUNBOOK).
+
 ## 3.1.0 — 2026-12-24
 - **Release v3.1.0**: version markers aligned across policy, validators,
   gate banners, and documentation per `DECISIONS/ADR-20261224-001`;

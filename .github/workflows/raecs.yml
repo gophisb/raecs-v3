@@ -33,6 +33,7 @@ jobs:
           # expected chain head (last entry hash) to pin verification to a
           # value recorded outside this tree. Empty means no pin supplied.
           RAECS_EVIDENCE_CHAIN_EXPECTED_HEAD: ${{ vars.RAECS_EVIDENCE_CHAIN_HEAD }}
+          RAECS_GOVERNANCE_ALLOWED_SIGNERS_SHA256: ${{ vars.RAECS_GOVERNANCE_ALLOWED_SIGNERS_SHA256 }}
         run: bash scripts/release-gate.sh
       - name: Collect evidence
         if: always()

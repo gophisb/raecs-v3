@@ -78,3 +78,18 @@ expected chain-head hash (the first field of the last chain entry); the gate
 then also fails on any head mismatch. Branch protection and CODEOWNERS review
 remain operator-configured GitHub settings and must be enabled separately —
 see the branch-protection guidance above.
+
+## Signed governance approval
+
+Protected-path changes require a **signed** approval record, not a status
+line: `scripts/git-integrity.sh` verifies the detached SSH signature
+`EVALS/GOVERNANCE-APPROVAL.md.sig` (namespace `raecs-governance`) against
+`EVALS/governance-allowed-signers`, and fails closed on any missing, malformed,
+or mismatched signature. No environment variable self-approves a change.
+Optionally pin the allowed-signers file hash with the repository variable
+`RAECS_GOVERNANCE_ALLOWED_SIGNERS_SHA256` so replacing the trusted key is
+detected in CI. The stage-8 demonstration key fingerprint is
+`SHA256:06TpITIaMLmGNj+x4hFjw6QHamjxtOs8mASJQfUeJQY`; before relying on this in
+production, the human reviewer must generate their own signing key (private
+half held outside the repository), replace `governance-allowed-signers`,
+re-sign the approval record, and pin the new fingerprint/hash out of band.

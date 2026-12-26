@@ -12,6 +12,8 @@ INVARIANTS.md @gophisb
 RAECS_POLICY.yaml @gophisb
 RAECS_INTENT.yaml @gophisb
 EVALS/GOVERNANCE-APPROVAL.md @gophisb
+EVALS/GOVERNANCE-APPROVAL.md.sig @gophisb
+EVALS/governance-allowed-signers @gophisb
 scripts/release-gate.sh @gophisb
 scripts/evidence-chain.sh @gophisb
 scripts/consensus-gate.sh @gophisb

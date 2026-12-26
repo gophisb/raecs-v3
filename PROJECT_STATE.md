@@ -7,13 +7,13 @@ integration_branch: main
 last_verified: 2026-12-24 (v3.1.0 release gate 18/18 PASS; review stage-4 remediation pending re-attack)
 
 ## Current objective
-Remediate the independent adversarial-review findings against v3.1.0
-(fail-closed evidence, protected gate machinery, required LICENSE presence),
-then re-run the attacks before any new release claim.
+Prove RAECS reliability against an untrusted in-tree agent (SANAD model):
+signed governance approval replaces self-assertion, then re-run the attack
+matrix before any new release claim. No new capabilities beyond proof.
 
 ## System posture
 - MIT license declared (LICENSE) and referenced from README and intent.
-- Gate test suite of 81 tests: positive (every gate passes on a clean
+- Gate test suite of 82 tests: positive (every gate passes on a clean
   tree), negative (every gate fails closed when its contract is violated),
   end-to-end break tests (steps 2, 5, 15, 16 of the release gate),
   scope-check regressions, adoption tests, and workflow structure tests.
@@ -30,6 +30,10 @@ then re-run the attacks before any new release claim.
   read-only token and `.github/CODEOWNERS` routes those paths to the owner.
 - `LICENSE` is a required-present path: deleting it fails scope enforcement
   and the step-18 release-file check even though the path remains allowed.
+- Governance approval is signed: `git-integrity.sh` verifies a detached SSH
+  signature over the approval record and fails closed otherwise (no env
+  bypass). The stage-8 demonstration key must be rotated to the reviewer's
+  own key — with fingerprint pinned out of band — before production reliance.
 - CI uploads a `raecs-evidence-*` artifact on every run, including failed
   gates (`if: always()`); branch-protection guidance lives in RUNBOOK.md.
 - Evidence populated truthfully: OPLOG stage records, initialized evidence
