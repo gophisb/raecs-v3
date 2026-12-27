@@ -1,0 +1,208 @@
+From 6baf40c2a4822638a4ce17ae99149d055214f73b Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Sun, 27 Dec 2026 15:26:14 +0000
+Subject: [PATCH 1/3] guard
+
+---
+ .github/workflows/raecs-guard.yml | 24 +++++++++++++++++++
+ protect-main.sh                   | 12 ++++++++++
+ scripts/trusted-guard.sh          | 38 +++++++++++++++++++++++++++++++
+ 3 files changed, 74 insertions(+)
+ create mode 100644 .github/workflows/raecs-guard.yml
+ create mode 100644 protect-main.sh
+ create mode 100755 scripts/trusted-guard.sh
+
+diff --git a/.github/workflows/raecs-guard.yml b/.github/workflows/raecs-guard.yml
+new file mode 100644
+index 0000000..cc3685a
+--- /dev/null
++++ b/.github/workflows/raecs-guard.yml
+@@ -0,0 +1,24 @@
++name: RAECS Trusted Guard
++on:
++  pull_request_target:
++    branches: [main]
++permissions:
++  contents: read
++jobs:
++  guard:
++    runs-on: ubuntu-latest
++    steps:
++      # نسخة الفرع الأساسي فقط؛ لا يُشغَّل أي كود من طلب الدمج
++      - uses: actions/checkout@v4
++        with:
++          ref: ${{ github.event.pull_request.base.sha }}
++          fetch-depth: 0
++      - name: Verify protected changes
++        env:
++          PR: ${{ github.event.pull_request.number }}
++          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
++          BASE_SHA: ${{ github.event.pull_request.base.sha }}
++          GH_TOKEN: ${{ github.token }}
++        run: |
++          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch origin "pull/$PR/head"
++          bash scripts/trusted-guard.sh "$BASE_SHA" "$HEAD_SHA"
+diff --git a/protect-main.sh b/protect-main.sh
+new file mode 100644
+index 0000000..ea59527
+--- /dev/null
++++ b/protect-main.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++# حماية main لمالك وحيد. تُشغَّل من جهازك بعد دفع الإصلاح.
++gh api -X PUT repos/gophisb/raecs-v3/branches/main/protection --input - <<'JSON'
++{
++  "required_status_checks": {"strict": true, "contexts": ["guard", "governance"]},
++  "enforce_admins": true,
++  "required_pull_request_reviews": null,
++  "restrictions": null,
++  "allow_force_pushes": false,
++  "allow_deletions": false
++}
++JSON
+diff --git a/scripts/trusted-guard.sh b/scripts/trusted-guard.sh
+new file mode 100755
+index 0000000..b5353bb
+--- /dev/null
++++ b/scripts/trusted-guard.sh
+@@ -0,0 +1,38 @@
++#!/usr/bin/env bash
++# حارس موثوق: يُشغَّل من الفرع الأساسي ويقرأ الفرع المقترح كبيانات فقط.
++# الاستخدام: trusted-guard.sh BASE HEAD [--print]
++set -euo pipefail
++export LC_ALL=C
++base=$(git merge-base "$1" "$2")
++head=$(git rev-parse --verify "$2^{commit}")
++record='EVALS/GOVERNANCE-APPROVAL.md'
++protected='^(AGENTS\.md|INVARIANTS\.md|RAECS_[A-Z_]+\.(yaml|txt)|Makefile|\.gitignore|\.github/.*|scripts/.*|EVALS/GOVERNANCE-APPROVAL\.md(\.sig)?|EVALS/governance-allowed-signers)$'
++tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
++
++git diff -z --name-only --no-renames "$base" "$head" > "$tmp/changed"
++found=()
++while IFS= read -r -d '' p; do
++  if [[ "$p" =~ $protected ]]; then found+=("$p"); fi
++done < "$tmp/changed"
++if ((${#found[@]} == 0)); then echo "PASS: no protected changes"; exit 0; fi
++
++# بصمة التغييرات المحمية (دون ملفي الموافقة نفسيهما)
++digest=$(for p in "${found[@]}"; do
++  [[ "$p" == "$record" || "$p" == "$record.sig" ]] && continue
++  printf '%q %s\n' "$p" "$(git ls-tree "$head" -- "$p" | awk '{print $1, $3}')"
++done | sha256sum | awk '{print $1}')
++
++if [[ "${3:-}" == "--print" ]]; then
++  printf 'base_sha: %s\nchanges_sha256: %s\n' "$base" "$digest"; exit 0
++fi
++
++fail(){ echo "FAIL: $1"; printf '  %q\n' "${found[@]}"; exit 1; }
++git show "$base:EVALS/governance-allowed-signers" > "$tmp/signers" 2>/dev/null || fail "no trusted signer on base"
++git show "$head:$record" > "$tmp/record" 2>/dev/null || fail "approval record missing"
++git show "$head:$record.sig" > "$tmp/sig" 2>/dev/null || fail "signature missing"
++grep -qx 'status: approved' "$tmp/record" || fail "not approved"
++grep -qx "base_sha: $base" "$tmp/record" || fail "approval is for another base"
++grep -qx "changes_sha256: $digest" "$tmp/record" || fail "approval does not match these changes"
++ssh-keygen -Y verify -f "$tmp/signers" -I governance@raecs.local -n raecs-governance \
++  -s "$tmp/sig" < "$tmp/record" >/dev/null 2>&1 || fail "bad signature"
++echo "PASS: protected changes match signed approval"
+-- 
+2.43.0
+
+
+From c536d82c59dcd2e938f74a6f3ccbcc330f54102f Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Sun, 27 Dec 2026 15:27:24 +0000
+Subject: [PATCH 2/3] Add trusted base-branch guard and branch protection
+ script
+
+---
+ .github/workflows/raecs-guard.yml          |  3 +--
+ scripts/GUARD.md                           | 20 ++++++++++++++++++++
+ protect-main.sh => scripts/protect-main.sh |  0
+ scripts/trusted-guard.sh                   |  0
+ 4 files changed, 21 insertions(+), 2 deletions(-)
+ create mode 100644 scripts/GUARD.md
+ rename protect-main.sh => scripts/protect-main.sh (100%)
+ mode change 100755 => 100644 scripts/trusted-guard.sh
+
+diff --git a/.github/workflows/raecs-guard.yml b/.github/workflows/raecs-guard.yml
+index cc3685a..96012a0 100644
+--- a/.github/workflows/raecs-guard.yml
++++ b/.github/workflows/raecs-guard.yml
+@@ -18,7 +18,6 @@ jobs:
+           PR: ${{ github.event.pull_request.number }}
+           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+-          GH_TOKEN: ${{ github.token }}
+         run: |
+-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch origin "pull/$PR/head"
++          git fetch origin "pull/$PR/head"
+           bash scripts/trusted-guard.sh "$BASE_SHA" "$HEAD_SHA"
+diff --git a/scripts/GUARD.md b/scripts/GUARD.md
+new file mode 100644
+index 0000000..d0eff99
+--- /dev/null
++++ b/scripts/GUARD.md
+@@ -0,0 +1,20 @@
++# الحارس الموثوق
++
++## التثبيت (مرة واحدة، من جهازك)
++1. ضع مفتاحك العام في `EVALS/governance-allowed-signers` بالصيغة:
++   `governance@raecs.local ssh-ed25519 AAAA...`
++2. ادفع هذا الإصلاح إلى `main` قبل تفعيل الحماية.
++3. شغّل `bash scripts/protect-main.sh`.
++
++## عند طلب دمج يغيّر ملفات محمية
++1. راجع الفرق بنفسك.
++2. `bash scripts/trusted-guard.sh origin/main HEAD --print`
++3. ضع السطرين الناتجين في `EVALS/GOVERNANCE-APPROVAL.md` بدل أي سطرين سابقين.
++4. `rm -f EVALS/GOVERNANCE-APPROVAL.md.sig`
++5. `ssh-keygen -Y sign -f ~/.ssh/raecs-governance -n raecs-governance EVALS/GOVERNANCE-APPROVAL.md`
++6. ثبّت الملفين وادفعهما إلى فرع الطلب.
++
++## حدود الحارس
++- لا يعمل إلا على طلبات الدمج، وبعد وجود ملف سير العمل على `main`.
++- من يملك صلاحية إدارة المستودع يستطيع إلغاء الحماية: لا تمنح الوكيل توكنًا بها.
++- المفتاح الخاص يجب ألا يصل إليه الوكيل.
+diff --git a/protect-main.sh b/scripts/protect-main.sh
+similarity index 100%
+rename from protect-main.sh
+rename to scripts/protect-main.sh
+diff --git a/scripts/trusted-guard.sh b/scripts/trusted-guard.sh
+old mode 100755
+new mode 100644
+-- 
+2.43.0
+
+
+From 32263414dc280ec3521b0008aa872b739b6510c9 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Sun, 27 Dec 2026 15:30:29 +0000
+Subject: [PATCH 3/3] Allowlist guard scripts
+
+---
+ RAECS_EXECUTABLES_ALLOWLIST.txt | 2 ++
+ scripts/protect-main.sh         | 0
+ scripts/trusted-guard.sh        | 0
+ 3 files changed, 2 insertions(+)
+ mode change 100644 => 100755 scripts/protect-main.sh
+ mode change 100644 => 100755 scripts/trusted-guard.sh
+
+diff --git a/RAECS_EXECUTABLES_ALLOWLIST.txt b/RAECS_EXECUTABLES_ALLOWLIST.txt
+index 3ec04f4..7c67094 100644
+--- a/RAECS_EXECUTABLES_ALLOWLIST.txt
++++ b/RAECS_EXECUTABLES_ALLOWLIST.txt
+@@ -23,3 +23,5 @@ scripts/status-report.sh
+ scripts/validate-policy.sh
+ scripts/verify-invariants.sh
+ scripts/verify-objective-evidence.sh
++scripts/trusted-guard.sh
++scripts/protect-main.sh
+diff --git a/scripts/protect-main.sh b/scripts/protect-main.sh
+old mode 100644
+new mode 100755
+diff --git a/scripts/trusted-guard.sh b/scripts/trusted-guard.sh
+old mode 100644
+new mode 100755
+-- 
+2.43.0
+
