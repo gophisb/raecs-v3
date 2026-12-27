@@ -23,3 +23,5 @@ scripts/status-report.sh
 scripts/validate-policy.sh
 scripts/verify-invariants.sh
 scripts/verify-objective-evidence.sh
+scripts/trusted-guard.sh
+scripts/protect-main.sh
