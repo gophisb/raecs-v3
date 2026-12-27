@@ -18,7 +18,6 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GH_TOKEN: ${{ github.token }}
         run: |
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch origin "pull/$PR/head"
+          git fetch origin "pull/$PR/head"
           bash scripts/trusted-guard.sh "$BASE_SHA" "$HEAD_SHA"
