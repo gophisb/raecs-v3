@@ -30,6 +30,7 @@ def make_target(dest: Path) -> Path:
         check=True,
     )
     (dest / "README.md").write_text("# Demo project\n", encoding="utf-8")
+    (dest / "AGENTS.md").write_text("# Existing project instructions\nKeep these rules.\n", encoding="utf-8")
     subprocess.run(
         ["git", "-C", str(dest), "add", "-A"], check=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -74,9 +75,13 @@ class InitAdoptionTests(unittest.TestCase):
         self.assertIn('purpose: "demo governance"', intent)
         self.assertIn('- "SKILLS/"', intent)
 
-        # The adopting project's own files are never overwritten.
+        # The adopting project's own files and agent instructions are never overwritten.
         self.assertEqual(
             (self.target / "README.md").read_text(encoding="utf-8"), "# Demo project\n"
+        )
+        self.assertEqual(
+            (self.target / "AGENTS.md").read_text(encoding="utf-8"),
+            "# Existing project instructions\nKeep these rules.\n",
         )
 
         # A fresh adoption starts unapproved.
@@ -106,6 +111,15 @@ class InitAdoptionTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, combined(first))
         forced = run_init("--force", str(self.target))
         self.assertEqual(forced.returncode, 0, combined(forced))
+
+    def test_init_refuses_existing_intent_without_force(self) -> None:
+        intent = self.target / "RAECS_INTENT.yaml"
+        intent.write_text("project-owned intent\n", encoding="utf-8")
+        result = run_init(str(self.target))
+        self.assertNotEqual(result.returncode, 0, combined(result))
+        self.assertIn("refusing to replace", combined(result))
+        self.assertEqual(intent.read_text(encoding="utf-8"), "project-owned intent\n")
+        self.assertFalse((self.target / "RAECS_POLICY.yaml").exists())
 
     def test_init_refuses_non_git_directory(self) -> None:
         plain = Path(self._tmp.name) / "not-a-repo"
