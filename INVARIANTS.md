@@ -26,3 +26,5 @@ These are system properties, not suggestions. A failed mandatory invariant block
 
 ## Scope note
 RAECS v3.1.0 governance checks are intentionally conservative. A skipped check means the repository does not contain the artifact needed for that check; it is not equivalent to a passed check. Release validation additionally requires all governance files.
+
+<!-- demo: unsigned protected change, guard must block -->
