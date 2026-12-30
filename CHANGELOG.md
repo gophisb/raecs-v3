@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## Unreleased — adoption and scanner hardening
+- Removed the security scanner's dependency on the optional `file` utility.
+  Text scanning now uses `grep -I` so binary files are ignored without
+  silently skipping the scan when a helper is missing.
+- Hardened `scripts/init.sh`: existing root files (including `AGENTS.md`),
+  governance records, scripts, skills, and workflows are preserved by default.
+  Existing `RAECS_INTENT.yaml` causes a safe refusal; `--force` is the
+  explicit overwrite path. Removed broad cleanup and chmod operations on the
+  target scripts directory.
+- Added adoption regressions for preserving existing agent instructions and
+  refusing to replace an existing project intent manifest.
+- Added an explicit regression for Git linked worktrees; no governance
+  allowlist or approval-signature material was changed.
+
 - [2026-09-07T18:57:49Z] [RAECS-SMOKE] release baseline smoke test
 
 ## Unreleased — review stage 4 remediation (2026-12-24)
