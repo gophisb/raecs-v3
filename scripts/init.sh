@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # RAECS adoption initializer: govern an existing Git repository with RAECS v3.1.0.
-# Copies the governance baseline, generates a project intent manifest, wires the
-# executable allowlist, and smoke-tests the core gates in the target repository.
+# Existing target files are preserved by default; --force is the explicit overwrite path.
 set -euo pipefail
 
 SOURCE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,12 +14,13 @@ Adopt the RAECS v3.1.0 governance baseline in an existing Git repository.
 Options:
   --project NAME    Project name for the intent manifest (default: TARGET basename)
   --purpose TEXT    Purpose for the intent manifest (default: generated)
-  --force           Re-initialize a repository that is already governed
+  --force           Explicitly overwrite/re-initialize RAECS-managed files
   -h, --help        Show this help
 
 The target must already be a Git repository (run git init first).
-Existing project files (README, CHANGELOG, LICENSE, source code) are never
-overwritten. Governance files are only written with --force.
+Existing project files are preserved by default, including AGENTS.md,
+governance files, scripts, skills, and workflow files. Use --force only
+after reviewing the files that will be replaced.
 EOF
   exit 2
 }
@@ -44,17 +44,23 @@ done
 [[ -n "$TARGET" ]] || usage
 [[ -d "$TARGET" ]] || { echo "Target directory does not exist: $TARGET" >&2; exit 1; }
 TARGET="$(cd -- "$TARGET" && pwd)"
-[[ -d "$TARGET/.git" ]] || {
-  echo "Target is not a Git repository: $TARGET" >&2
+if ! git -C "$TARGET" rev-parse --show-toplevel >/dev/null 2>&1 ||
+   [[ "$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null)" != "$TARGET" ]]; then
+  echo "Target is not the root of a Git working tree: $TARGET" >&2
   echo "Run 'git init' there first, then re-run scripts/init.sh." >&2
   exit 1
-}
+fi
 [[ -n "$PROJECT" ]] || PROJECT="$(basename -- "$TARGET")"
 [[ -n "$PURPOSE" ]] || PURPOSE="Govern engineering work in ${PROJECT} under RAECS v3.1.0"
 
 if [[ -f "$TARGET/RAECS_POLICY.yaml" && "$FORCE" -ne 1 ]]; then
   echo "Target is already governed by RAECS (RAECS_POLICY.yaml exists)." >&2
   echo "Use --force to re-initialize, or edit the existing governance files." >&2
+  exit 1
+fi
+if [[ -e "$TARGET/RAECS_INTENT.yaml" && "$FORCE" -ne 1 ]]; then
+  echo "Target already contains RAECS_INTENT.yaml; refusing to replace it." >&2
+  echo "Review it and use --force only if replacement is intentional." >&2
   exit 1
 fi
 
@@ -67,34 +73,64 @@ ROOT_FILES=(
   TASK_LEDGER.md PROJECT_STATE.md ARCHITECTURE.md Makefile
 )
 for file in "${ROOT_FILES[@]}"; do
-  cp "$SOURCE_ROOT/$file" "$TARGET/$file"
+  if [[ -e "$TARGET/$file" && "$FORCE" -ne 1 ]]; then
+    echo "  preserving existing: $file"
+  else
+    cp "$SOURCE_ROOT/$file" "$TARGET/$file"
+  fi
 done
 
-for dir in DECISIONS EVALS OPLOG scripts; do
+for dir in DECISIONS EVALS OPLOG scripts SKILLS; do
   mkdir -p "$TARGET/$dir"
 done
-cp "$SOURCE_ROOT"/DECISIONS/*-TEMPLATE.md "$TARGET/DECISIONS/"
-cp "$SOURCE_ROOT"/EVALS/*.md "$TARGET/EVALS/"
-if [[ -f "$SOURCE_ROOT/EVALS/GOVERNANCE-APPROVAL.md" ]]; then
-  # A fresh adoption starts unapproved; the adopting team grants approval.
-  sed -i 's/^status: approved$/status: pending/' "$TARGET/EVALS/GOVERNANCE-APPROVAL.md"
-fi
-if [[ -f "$SOURCE_ROOT/OPLOG/.gitkeep" ]]; then
-  cp "$SOURCE_ROOT/OPLOG/.gitkeep" "$TARGET/OPLOG/.gitkeep"
-fi
-cp -R "$SOURCE_ROOT/scripts/." "$TARGET/scripts/"
-rm -rf "$TARGET/scripts/tests/__pycache__"
 
-cp -R "$SOURCE_ROOT/SKILLS" "$TARGET/SKILLS"
+if [[ "$FORCE" -eq 1 ]]; then
+  cp "$SOURCE_ROOT"/DECISIONS/*-TEMPLATE.md "$TARGET/DECISIONS/"
+else
+  cp -n "$SOURCE_ROOT"/DECISIONS/*-TEMPLATE.md "$TARGET/DECISIONS/"
+fi
+
+for source_file in "$SOURCE_ROOT"/EVALS/*.md; do
+  name="${source_file##*/}"
+  destination="$TARGET/EVALS/$name"
+  if [[ ! -e "$destination" || "$FORCE" -eq 1 ]]; then
+    cp "$source_file" "$destination"
+    if [[ "$name" == "GOVERNANCE-APPROVAL.md" ]]; then
+      # A newly adopted baseline starts unapproved; an existing record is preserved.
+      sed -i 's/^status: approved$/status: pending/' "$destination"
+    fi
+  else
+    echo "  preserving existing: EVALS/$name"
+  fi
+done
+
+if [[ -f "$SOURCE_ROOT/OPLOG/.gitkeep" ]]; then
+  if [[ "$FORCE" -eq 1 ]]; then
+    cp "$SOURCE_ROOT/OPLOG/.gitkeep" "$TARGET/OPLOG/.gitkeep"
+  else
+    cp -n "$SOURCE_ROOT/OPLOG/.gitkeep" "$TARGET/OPLOG/.gitkeep"
+  fi
+fi
+
+if [[ "$FORCE" -eq 1 ]]; then
+  cp -R "$SOURCE_ROOT/scripts/." "$TARGET/scripts/"
+  cp -R "$SOURCE_ROOT/SKILLS/." "$TARGET/SKILLS/"
+else
+  cp -Rn "$SOURCE_ROOT/scripts/." "$TARGET/scripts/"
+  cp -Rn "$SOURCE_ROOT/SKILLS/." "$TARGET/SKILLS/"
+fi
 
 mkdir -p "$TARGET/.github/workflows"
-cp "$SOURCE_ROOT/.github/workflows/raecs.yml" "$TARGET/.github/workflows/raecs.yml"
+if [[ ! -e "$TARGET/.github/workflows/raecs.yml" || "$FORCE" -eq 1 ]]; then
+  cp "$SOURCE_ROOT/.github/workflows/raecs.yml" "$TARGET/.github/workflows/raecs.yml"
+else
+  echo "  preserving existing: .github/workflows/raecs.yml"
+fi
 
 if [[ ! -f "$TARGET/LICENSE" && -f "$SOURCE_ROOT/LICENSE" ]]; then
   cp "$SOURCE_ROOT/LICENSE" "$TARGET/LICENSE"
 fi
 if [[ ! -f "$TARGET/CHANGELOG.md" ]]; then
-  # health-check requires a changelog; start an empty one (same as checkpoint.sh).
   printf '# CHANGELOG\n\n' > "$TARGET/CHANGELOG.md"
 fi
 
@@ -132,7 +168,6 @@ requires_human_approval:
   - "security-boundary changes"
   - "production release"
 EOF
-chmod a+x "$TARGET"/scripts/*.sh
 
 echo "  copying governance baseline: done"
 echo "  intent manifest: RAECS_INTENT.yaml"
