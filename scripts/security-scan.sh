@@ -65,11 +65,11 @@ done
 for path in "${paths[@]}"; do
   [[ "$path" == scripts/security-scan.sh || "$path" == .git/* ]] && continue
   [[ -f "$path" ]] || continue
-  file "$path" | grep -Eiq 'text|json|yaml|xml|javascript|shell|python|source' || continue
-  if grep -nEiq '(^|[[:space:];])((curl|wget)[^|[:cntrl:]]*\|[[:space:]]*(bash|sh|zsh)|nc[[:space:]]+-e|bash[[:space:]]+-c[[:space:]]+|python(3)?[[:space:]]+-c[[:space:]]+|eval[[:space:]]*\(|base64[[:space:]]+(-d|--decode)|/dev/tcp/|chmod[[:space:]]+\+x)' "$path" 2>/dev/null; then
+  # grep -I scans text while safely ignoring binary files; do not depend on `file`.
+  if grep -nIEiq '(^|[[:space:];])((curl|wget)[^|[:cntrl:]]*\|[[:space:]]*(bash|sh|zsh)|nc[[:space:]]+-e|bash[[:space:]]+-c[[:space:]]+|python(3)?[[:space:]]+-c[[:space:]]+|eval[[:space:]]*\(|base64[[:space:]]+(-d|--decode)|/dev/tcp/|chmod[[:space:]]+\+x)' "$path" 2>/dev/null; then
     finding "SUSPICIOUS_COMMAND" "$path" "contains a high-risk download, shell, decoding, network, or execution pattern"
   fi
-  if grep -nEiq '(npm|yarn|pnpm)[[:space:]]+.*(preinstall|postinstall)|(^|[[:space:];|&])crontab[[:space:]]+-|(^|[[:space:];|&])at[[:space:]]+(-f[[:space:]]|[0-9]{1,2}:[0-9]{2}|[0-9]{1,2}(am|pm)|now)|systemctl[[:space:]]+(enable|start)|launchctl[[:space:]]+load' "$path" 2>/dev/null; then
+  if grep -nIEiq '(npm|yarn|pnpm)[[:space:]]+.*(preinstall|postinstall)|(^|[[:space:];|&])crontab[[:space:]]+-|(^|[[:space:];|&])at[[:space:]]+(-f[[:space:]]|[0-9]{1,2}:[0-9]{2}|[0-9]{1,2}(am|pm)|now)|systemctl[[:space:]]+(enable|start)|launchctl[[:space:]]+load' "$path" 2>/dev/null; then
     finding "PERSISTENCE_COMMAND" "$path" "contains an automatic-start or persistence command"
   fi
 done
